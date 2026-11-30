@@ -51,6 +51,11 @@ Every Nation Music lists [Tribes](https://www.everynationmusic.org/tribes/), Lil
 
 This list tracks client requests. Verify catalog matches and recording assets before marking songs ready.
 
-The public Render preview reported 35 songs on November 30, 2026. It exposes counts by category. The saved title-level inventory includes the optional “Hosanna” by Hillsong UNITED. The priority titles do not appear in the saved inventory or the subsequent six-song publication ledger.
 
-The [song intake tracker](karaoke-song-intake.json) contains 35 distinct requests after merging the duplicate Lilim entry. The saved catalog matches Hosanna, leaving 34 unmatched titles, including all 17 priority tracks. Victory Worship lists an official multitrack download for [Tagumpay](https://victoryworship.ph/tagumpay/). Its catalog also identifies [Tribes](https://victoryworship.ph/tribes/) and [Lilim](https://victoryworship.ph/lilim-in-your-shelter/) with different live versions listed separately. These links are recording candidates. Confirm which recordings and assets the client has cleared before processing or publishing them.
+## Processing and publication status
+
+The saved catalog already contains “Hosanna”; the remaining 34 requests have all been processed locally into full-length instrumentals and observed pitch maps. All 17 priority titles have complete packages. The publisher validates 33 packages. “Tell the World” remains blocked because its contour is sparse and has long unobserved gaps, even after a lower-confidence retry.
+
+The user confirmed rights clearance and explicitly authorized processing and publication for this batch. Production publication did not occur: this environment has no Cloudinary credentials or Firebase application-default credentials. The 33 publisher-ready packages and the one held package are recorded in the intake tracker and local batch audit.
+
+Lyrics are retrieved at runtime through LRCLIB and are not bundled with the media. The current lookup found 21 synchronized results, 3 plain-lyrics-only results, and 10 recordings without a duration-matched result. All generated pitch maps are observed vocal contours, not expert-verified lead-melody transcriptions.

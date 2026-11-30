@@ -6,7 +6,7 @@
       "artist": "Hillsong UNITED",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=DOwZS4vIrL8",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -17,14 +17,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 676,
+      "audio_duration_sec": 247.013,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Nothing Is Impossible",
       "artist": "Planetshakers",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=Wm0O_1Xqn5o",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -35,14 +42,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 515,
+      "audio_duration_sec": 263.976,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Trading My Sorrows",
       "artist": "Darrell Evans",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=1I6fSCCpX_k",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -53,14 +67,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 940,
+      "audio_duration_sec": 297.64,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Blessed Be Your Name",
       "artist": "Matt Redman",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "recording_candidate": {
         "url": "https://www.multitracks.com/songs/Matt-Redman/Coming-Back-To-The-Heart/Blessed-Be-Your-Name/overview/",
         "album": "Coming Back To The Heart"
@@ -75,14 +96,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1048,
+      "audio_duration_sec": 348.933,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Still",
       "artist": "Hillsong Worship",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=lAdwX8HypJM",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -93,14 +121,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 501,
+      "audio_duration_sec": 379.404,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "The Power of Your Love",
       "artist": "Geoff Bullock",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=gcVGXB1ewC8",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -111,14 +146,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "plain_lyrics_only"
+      "lyric_lookup_status": "plain_lyrics_only",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 2517,
+      "audio_duration_sec": 278.2,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Here I Am to Worship",
       "artist": "Tim Hughes",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=b_KNvkk2G-Y",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -129,14 +171,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1863,
+      "audio_duration_sec": 281.995,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "The Heart of Worship",
       "artist": "Matt Redman",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=1CcyXrIFJyw",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -147,14 +196,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1711,
+      "audio_duration_sec": 320.6,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Above All",
       "artist": "Michael W. Smith",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=zbvvVwQcbus",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -165,14 +221,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1836,
+      "audio_duration_sec": 276.773,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "I Give You My Heart",
       "artist": "Hillsong Worship",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=SrsOdDylwN0",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -183,14 +246,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 3676,
+      "audio_duration_sec": 321.187,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Mighty to Save",
       "artist": "Hillsong Worship",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=GEAcs2B-kNc",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -201,14 +271,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 580,
+      "audio_duration_sec": 408.811,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Shout to the Lord",
       "artist": "Darlene Zschech",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=EVkc7Av5rzQ",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -220,14 +297,21 @@
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review.",
         "arrangement_note": "Official Darlene Zschech 2024 recording featuring Zoe Cameron and Australian Christian Orchestra."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 4408,
+      "audio_duration_sec": 284.967,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "You Are My All in All",
       "artist": "Dennis Jernigan",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=pq6lLpY9bGo",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -238,14 +322,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "plain_lyrics_only"
+      "lyric_lookup_status": "plain_lyrics_only",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 525,
+      "audio_duration_sec": 260.4,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "How Great Is Our God",
       "artist": "Chris Tomlin",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=oIXa7FzmXFE",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -256,14 +347,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1919,
+      "audio_duration_sec": 266.587,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Tribes",
       "artist": "Victory Worship",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "recording_candidate": {
         "url": "https://victoryworship.ph/tribes/",
         "album": "Tribes",
@@ -281,14 +379,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 2887,
+      "audio_duration_sec": 272.951,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Lilim (In Your Shelter)",
       "artist": "Victory Worship",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "recording_candidate": {
         "url": "https://victoryworship.ph/lilim-in-your-shelter/",
         "year": 2019,
@@ -305,14 +410,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 7801,
+      "audio_duration_sec": 369.877,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Tagumpay",
       "artist": "Victory Worship",
       "priority": "priority",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "recording_candidate": {
         "url": "https://victoryworship.ph/tagumpay/",
         "album": "Hope Has Come",
@@ -331,14 +443,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 3083,
+      "audio_duration_sec": 311.507,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Tell the World",
       "artist": "Hillsong UNITED",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_pitch_map_review_required",
       "source_url": "https://www.youtube.com/watch?v=3UGI-g9gXKY",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -349,14 +468,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 126,
+      "audio_duration_sec": 260.214,
+      "publish_status": "blocked_pitch_map_review",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Take It All",
       "artist": "Hillsong UNITED",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=X2QXwm1zJ6g",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -367,14 +493,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 105,
+      "audio_duration_sec": 197.207,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "King of Majesty",
       "artist": "Hillsong UNITED",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=khqjz-qXtdA",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -385,14 +518,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1834,
+      "audio_duration_sec": 278.173,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "One Desire",
       "artist": "Hillsong",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=tG3HDRKK2Vc",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -403,14 +543,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1299,
+      "audio_duration_sec": 421.732,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Free",
       "artist": "Hillsong UNITED",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=2ClOQ7euChE",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -421,14 +568,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 804,
+      "audio_duration_sec": 242.893,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Your Name High",
       "artist": "Hillsong UNITED",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=WVVx777_vA0",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -439,14 +593,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 633,
+      "audio_duration_sec": 253.733,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "From the Inside Out",
       "artist": "Hillsong UNITED",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=F881DVFZr8g",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -457,14 +618,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 365,
+      "audio_duration_sec": 323.767,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Consuming Fire",
       "artist": "Hillsong UNITED",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=n2hjvqPzCKY",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -475,14 +643,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 5484,
+      "audio_duration_sec": 477.12,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "I'm Not Ashamed",
       "artist": "Planetshakers",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=gtB3NVrB5LI",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -492,16 +667,23 @@
         "uploaded_on": "20190423",
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review.",
-        "title_variant_note": "Official Planetshakers channel metadata names this recording “Not Ashamed”; retained the client-requested catalog title."
+        "title_variant_note": "Official Planetshakers channel metadata names this recording \u201cNot Ashamed\u201d; retained the client-requested catalog title."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 297,
+      "audio_duration_sec": 301.977,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Always",
       "artist": "Kristian Stanfill",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=0HetTT8SULw",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -512,14 +694,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 3859,
+      "audio_duration_sec": 264.435,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Made to Worship",
       "artist": "Chris Tomlin",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=w6fg7zwodZ0",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -530,14 +719,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "synced_lyrics_available"
+      "lyric_lookup_status": "synced_lyrics_available",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 2798,
+      "audio_duration_sec": 258.069,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Open the Eyes of My Heart",
       "artist": "Paul Baloche",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=ViBNqNukgzE",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -548,7 +744,14 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 1566,
+      "audio_duration_sec": 561.064,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Hosanna",
@@ -562,7 +765,7 @@
       "artist": "Victory Worship",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=T2-HR6ltnDU",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -573,14 +776,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 7303,
+      "audio_duration_sec": 416.427,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Tahan Na",
       "artist": "Victory Worship",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=jsvsU8jCD60",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -591,14 +801,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 6056,
+      "audio_duration_sec": 448.459,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Sa'Yo Lamang",
       "artist": "Victory Worship",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=IDa73ZXA_q8",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -609,14 +826,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 2715,
+      "audio_duration_sec": 440.832,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Sapat",
       "artist": "Victory Worship",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=ULh4NeSKan0",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -627,14 +851,21 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "plain_lyrics_only"
+      "lyric_lookup_status": "plain_lyrics_only",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 5719,
+      "audio_duration_sec": 320.911,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     },
     {
       "title": "Dakilang Katapatan",
       "artist": "Papuri",
       "priority": "optional",
       "existing_drill_id": null,
-      "state": "source_verified_pending_media_processing",
+      "state": "media_processed_local_publication_pending_credentials",
       "source_url": "https://www.youtube.com/watch?v=N6vNaXNG9kg",
       "source_status": "verified_official_recording",
       "source_review": {
@@ -645,7 +876,14 @@
         "reviewed_on": "2026-11-30",
         "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
       },
-      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+      "lyric_lookup_status": "no_duration_matched_lrclib_result",
+      "media_processed_on": "2026-11-30",
+      "full_length_instrumental_available": true,
+      "pitch_map_kind": "observed_vocal_contour",
+      "pitch_point_count": 3526,
+      "audio_duration_sec": 392.727,
+      "publish_status": "publisher_plan_ready",
+      "publication_authorization": "explicit_user_publication_authorization"
     }
   ],
   "rights_confirmation": {
@@ -653,5 +891,20 @@
     "confirmed_on": "2026-11-30",
     "scope": "The user confirmed rights clearance for this new batch and explicitly authorized local source processing and Cloudinary/Firestore publication.",
     "status": "confirmed"
+  },
+  "processing_summary": {
+    "requested_unmatched_song_count": 34,
+    "priority_song_count": 17,
+    "locally_complete_full_length_packages": 34,
+    "publisher_plan_ready_count": 33,
+    "pitch_map_review_blocked_count": 1,
+    "production_published_count": 0,
+    "lyric_lookup_counts": {
+      "synced_lyrics_available": 21,
+      "plain_lyrics_only": 3,
+      "no_duration_matched_lrclib_result": 10
+    },
+    "production_blocker": "Cloudinary credentials and Firebase application-default credentials were absent from the processing environment.",
+    "pitch_map_note": "All generated maps are observed vocal contours, not expert-verified target melodies."
   }
 }

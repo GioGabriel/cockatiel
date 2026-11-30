@@ -1,0 +1,657 @@
+{
+  "snapshot_date": "2026-11-30",
+  "songs": [
+    {
+      "title": "One Way",
+      "artist": "Hillsong UNITED",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=DOwZS4vIrL8",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "One Way (Live)",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 247,
+        "uploaded_on": "20250825",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Nothing Is Impossible",
+      "artist": "Planetshakers",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=Wm0O_1Xqn5o",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "NOTHING IS IMPOSSIBLE | Planetshakers Official Lyric Video",
+        "channel": "planetshakerstv",
+        "duration_sec": 264,
+        "uploaded_on": "20160326",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Trading My Sorrows",
+      "artist": "Darrell Evans",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=1I6fSCCpX_k",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Trading My Sorrows",
+        "channel": "Darrell Evans - Topic",
+        "duration_sec": 298,
+        "uploaded_on": "20200716",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Blessed Be Your Name",
+      "artist": "Matt Redman",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "recording_candidate": {
+        "url": "https://www.multitracks.com/songs/Matt-Redman/Coming-Back-To-The-Heart/Blessed-Be-Your-Name/overview/",
+        "album": "Coming Back To The Heart"
+      },
+      "source_url": "https://www.youtube.com/watch?v=8YJ60KblvBE",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Blessed Be Your Name",
+        "channel": "Matt Redman",
+        "duration_sec": 349,
+        "uploaded_on": "20240312",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Still",
+      "artist": "Hillsong Worship",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=lAdwX8HypJM",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Still - Hillsong Worship",
+        "channel": "Hillsong Worship",
+        "duration_sec": 379,
+        "uploaded_on": "20141119",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "The Power of Your Love",
+      "artist": "Geoff Bullock",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=gcVGXB1ewC8",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "The Power of Your Love",
+        "channel": "Geoff Bullock - Topic",
+        "duration_sec": 278,
+        "uploaded_on": "20250227",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "plain_lyrics_only"
+    },
+    {
+      "title": "Here I Am to Worship",
+      "artist": "Tim Hughes",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=b_KNvkk2G-Y",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Tim Hughes - Here I Am to Worship (Official Lyric Video)",
+        "channel": "Integrity Music",
+        "duration_sec": 282,
+        "uploaded_on": "20171109",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "The Heart of Worship",
+      "artist": "Matt Redman",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=1CcyXrIFJyw",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "The Heart Of Worship",
+        "channel": "Matt Redman",
+        "duration_sec": 321,
+        "uploaded_on": "20260416",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Above All",
+      "artist": "Michael W. Smith",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=zbvvVwQcbus",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Above All",
+        "channel": "Michael W. Smith",
+        "duration_sec": 277,
+        "uploaded_on": "20141106",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "I Give You My Heart",
+      "artist": "Hillsong Worship",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=SrsOdDylwN0",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "I Give You My Heart",
+        "channel": "Hillsong Worship",
+        "duration_sec": 321,
+        "uploaded_on": "20150725",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Mighty to Save",
+      "artist": "Hillsong Worship",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=GEAcs2B-kNc",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Mighty to Save - Hillsong Worship",
+        "channel": "Hillsong Worship",
+        "duration_sec": 409,
+        "uploaded_on": "20170804",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Shout to the Lord",
+      "artist": "Darlene Zschech",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=EVkc7Av5rzQ",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Darlene Zschech - Shout To The Lord (ft. Zoe Cameron & Australian Christian Orchestra) Music Video",
+        "channel": "Darlene Zschech",
+        "duration_sec": 285,
+        "uploaded_on": "20240719",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review.",
+        "arrangement_note": "Official Darlene Zschech 2024 recording featuring Zoe Cameron and Australian Christian Orchestra."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "You Are My All in All",
+      "artist": "Dennis Jernigan",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=pq6lLpY9bGo",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "You Are My All in All",
+        "channel": "Dennis Jernigan",
+        "duration_sec": 260,
+        "uploaded_on": "20150119",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "plain_lyrics_only"
+    },
+    {
+      "title": "How Great Is Our God",
+      "artist": "Chris Tomlin",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=oIXa7FzmXFE",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "How Great Is Our God",
+        "channel": "Chris Tomlin",
+        "duration_sec": 267,
+        "uploaded_on": "20181016",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Tribes",
+      "artist": "Victory Worship",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "recording_candidate": {
+        "url": "https://victoryworship.ph/tribes/",
+        "album": "Tribes",
+        "year": 2019,
+        "key": "Eb",
+        "bpm": 124
+      },
+      "source_url": "https://www.youtube.com/watch?v=66H4mLGgZ54",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Victory Worship - Tribes (Official Music Video)",
+        "channel": "Victory Worship",
+        "duration_sec": 273,
+        "uploaded_on": "20190128",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Lilim (In Your Shelter)",
+      "artist": "Victory Worship",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "recording_candidate": {
+        "url": "https://victoryworship.ph/lilim-in-your-shelter/",
+        "year": 2019,
+        "key": "B",
+        "bpm": 65
+      },
+      "source_url": "https://www.youtube.com/watch?v=8H1USymcKyI",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Lilim (In Your Shelter)",
+        "channel": "Victory Worship",
+        "duration_sec": 370,
+        "uploaded_on": "20261013",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Tagumpay",
+      "artist": "Victory Worship",
+      "priority": "priority",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "recording_candidate": {
+        "url": "https://victoryworship.ph/tagumpay/",
+        "album": "Hope Has Come",
+        "year": 2019,
+        "key": "C",
+        "bpm": 120,
+        "official_multitrack_link": true
+      },
+      "source_url": "https://www.youtube.com/watch?v=9lple_JwjaU",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Victory Worship - Tagumpay (Official Audio Track)",
+        "channel": "Victory Worship",
+        "duration_sec": 312,
+        "uploaded_on": "20191215",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Tell the World",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=3UGI-g9gXKY",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Tell the World - iHeart Revolution - Hillsong UNITED",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 260,
+        "uploaded_on": "20180920",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "Take It All",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=X2QXwm1zJ6g",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Take It All - Hillsong UNITED",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 197,
+        "uploaded_on": "20181227",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "King of Majesty",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=khqjz-qXtdA",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "King of Majesty (Live)",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 278,
+        "uploaded_on": "20250825",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "One Desire",
+      "artist": "Hillsong",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=tG3HDRKK2Vc",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "One Desire - Hillsong Worship",
+        "channel": "Hillsong Worship",
+        "duration_sec": 422,
+        "uploaded_on": "20170804",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Free",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=2ClOQ7euChE",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Free (Live)",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 243,
+        "uploaded_on": "20250825",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Your Name High",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=WVVx777_vA0",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Your Name High (Live)",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 254,
+        "uploaded_on": "20250825",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "From the Inside Out",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=F881DVFZr8g",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "From The Inside Out - Hillsong UNITED",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 324,
+        "uploaded_on": "20181227",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Consuming Fire",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=n2hjvqPzCKY",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Consuming Fire (Live)",
+        "channel": "Hillsong UNITED",
+        "duration_sec": 477,
+        "uploaded_on": "20250825",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "I'm Not Ashamed",
+      "artist": "Planetshakers",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=gtB3NVrB5LI",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Not Ashamed",
+        "channel": "planetshakerstv",
+        "duration_sec": 302,
+        "uploaded_on": "20190423",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review.",
+        "title_variant_note": "Official Planetshakers channel metadata names this recording “Not Ashamed”; retained the client-requested catalog title."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "Always",
+      "artist": "Kristian Stanfill",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=0HetTT8SULw",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Always",
+        "channel": "Kristian Stanfill",
+        "duration_sec": 264,
+        "uploaded_on": "20170413",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Made to Worship",
+      "artist": "Chris Tomlin",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=w6fg7zwodZ0",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Chris Tomlin - Made To Worship (Audio)",
+        "channel": "Chris Tomlin",
+        "duration_sec": 258,
+        "uploaded_on": "20220114",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "synced_lyrics_available"
+    },
+    {
+      "title": "Open the Eyes of My Heart",
+      "artist": "Paul Baloche",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=ViBNqNukgzE",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Open The Eyes Of My Heart | Paul Baloche (Official Live Video)",
+        "channel": "Integrity Music",
+        "duration_sec": 561,
+        "uploaded_on": "20180216",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "Hosanna",
+      "artist": "Hillsong UNITED",
+      "priority": "optional",
+      "existing_drill_id": "gospel_hosanna_hillsong_united",
+      "state": "catalog_snapshot_match"
+    },
+    {
+      "title": "Paghilom",
+      "artist": "Victory Worship",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=T2-HR6ltnDU",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Paghilom (Healing) - Live by Victory Worship",
+        "channel": "Victory Worship",
+        "duration_sec": 416,
+        "uploaded_on": "20210813",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "Tahan Na",
+      "artist": "Victory Worship",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=jsvsU8jCD60",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Tahan Na (Live) - Victory Worship",
+        "channel": "Victory Worship",
+        "duration_sec": 449,
+        "uploaded_on": "20220722",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "Sa'Yo Lamang",
+      "artist": "Victory Worship",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=IDa73ZXA_q8",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Sa'Yo Lamang - Victory Worship | Dakila EP",
+        "channel": "Victory Worship",
+        "duration_sec": 441,
+        "uploaded_on": "20251206",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    },
+    {
+      "title": "Sapat",
+      "artist": "Victory Worship",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=ULh4NeSKan0",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Sapat - Official Lyric Video",
+        "channel": "Victory Worship",
+        "duration_sec": 321,
+        "uploaded_on": "20240521",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "plain_lyrics_only"
+    },
+    {
+      "title": "Dakilang Katapatan",
+      "artist": "Papuri",
+      "priority": "optional",
+      "existing_drill_id": null,
+      "state": "source_verified_pending_media_processing",
+      "source_url": "https://www.youtube.com/watch?v=N6vNaXNG9kg",
+      "source_status": "verified_official_recording",
+      "source_review": {
+        "recording_title": "Dakilang Katapatan",
+        "channel": "PAPURI! - Topic",
+        "duration_sec": 393,
+        "uploaded_on": "20240414",
+        "reviewed_on": "2026-11-30",
+        "basis": "Public video metadata verified by exact recording title, uploader identity and full duration. This is a metadata identity check, not expert musical review."
+      },
+      "lyric_lookup_status": "no_duration_matched_lrclib_result"
+    }
+  ],
+  "rights_confirmation": {
+    "confirmed_by": "user",
+    "confirmed_on": "2026-11-30",
+    "scope": "The user confirmed rights clearance for this new batch and explicitly authorized local source processing and Cloudinary/Firestore publication.",
+    "status": "confirmed"
+  }
+}

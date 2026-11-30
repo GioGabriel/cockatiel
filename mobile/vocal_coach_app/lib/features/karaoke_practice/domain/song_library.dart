@@ -20,3 +20,20 @@ Future<SongLibrarySnapshot> loadSongLibrary({
   final catalog = await fetchCatalog().timeout(const Duration(seconds: 15));
   return SongLibrarySnapshot(catalog, await progress);
 }
+
+List<KaraokeDrill> filterSongs(
+  Iterable<KaraokeDrill> songs, {
+  String query = '',
+  String? artist,
+  String? difficulty,
+  bool backingTracksOnly = false,
+}) {
+  final words = query.trim().toLowerCase().split(RegExp(r'\s+'));
+  return songs.where((song) {
+    if (artist != null && song.artistName.trim() != artist) return false;
+    if (difficulty != null && song.difficulty != difficulty) return false;
+    if (backingTracksOnly && song.instrumentalUrl.trim().isEmpty) return false;
+    final label = '${song.title} ${song.artistName}'.toLowerCase();
+    return words.every(label.contains);
+  }).toList();
+}

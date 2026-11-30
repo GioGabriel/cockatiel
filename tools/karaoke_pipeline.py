@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import re
+import shutil
 import subprocess
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -37,6 +38,16 @@ class SongSpec:
   source_status: str
   analysis_min_hz: float
   analysis_max_hz: float
+  style_category: str = "Gospel"
+  difficulty: str | None = None
+  tempo_bpm: int | None = None
+  objective: str = "Follow the backing track and use the observed vocal contour as a pitch guide."
+  performance_tips: tuple[str, ...] = (
+    "Keep the jaw relaxed and sing at a comfortable volume.",
+    "Use the pitch guide as a reference; pause if a note feels strained.",
+    "The pitch contour is observed from the recording, so treat it as practice guidance.",
+  )
+  source_review: Mapping[str, Any] | None = None
 
 
 _DRILL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{2,79}$")
@@ -126,6 +137,10 @@ def load_manifest_data(manifest: Mapping[str, Any]) -> list[SongSpec]:
       source_status = "candidate" if source_url else "needs_source"
     source_status = _required_text(source_status, f"songs[{index}].source_status")
 
+    source_review = raw_song.get("source_review")
+    if source_review is not None and not isinstance(source_review, Mapping):
+      raise ManifestError(f"songs[{index}].source_review must be an object")
+
     analysis_min_hz = _finite_float(
       raw_song.get("analysis_min_hz", 65.0),
       f"songs[{index}].analysis_min_hz",
@@ -136,6 +151,54 @@ def load_manifest_data(manifest: Mapping[str, Any]) -> list[SongSpec]:
     )
     if analysis_min_hz <= 0 or analysis_max_hz <= analysis_min_hz:
       raise ManifestError(f"songs[{index}] analysis frequency range is invalid")
+
+    style_category = _required_text(
+      raw_song.get("style_category", "Gospel"),
+      f"songs[{index}].style_category",
+    )
+    difficulty_value = raw_song.get("difficulty")
+    if difficulty_value is None:
+      difficulty = None
+    elif not isinstance(difficulty_value, str) or difficulty_value not in {
+      "beginner",
+      "intermediate",
+      "advanced",
+    }:
+      raise ManifestError(f"songs[{index}].difficulty must be beginner, intermediate, or advanced")
+    else:
+      difficulty = str(difficulty_value)
+
+    tempo_value = raw_song.get("tempo_bpm")
+    if tempo_value in (None, ""):
+      tempo_bpm = None
+    else:
+      tempo_number = _finite_float(tempo_value, f"songs[{index}].tempo_bpm")
+      if not 40 <= tempo_number <= 220 or not tempo_number.is_integer():
+        raise ManifestError(f"songs[{index}].tempo_bpm must be a whole BPM value from 40 to 220")
+      tempo_bpm = int(tempo_number)
+
+    objective = _required_text(
+      raw_song.get(
+        "objective",
+        "Follow the backing track and use the observed vocal contour as a pitch guide.",
+      ),
+      f"songs[{index}].objective",
+    )
+    raw_tips = raw_song.get("performance_tips")
+    if raw_tips is None:
+      performance_tips = (
+        "Keep the jaw relaxed and sing at a comfortable volume.",
+        "Use the pitch guide as a reference; pause if a note feels strained.",
+        "The pitch contour is observed from the recording, so treat it as practice guidance.",
+      )
+    elif (
+      not isinstance(raw_tips, list)
+      or not raw_tips
+      or any(not isinstance(tip, str) or not tip.strip() for tip in raw_tips)
+    ):
+      raise ManifestError(f"songs[{index}].performance_tips must be a non-empty list of strings")
+    else:
+      performance_tips = tuple(tip.strip() for tip in raw_tips)
 
     specs.append(
       SongSpec(
@@ -149,6 +212,12 @@ def load_manifest_data(manifest: Mapping[str, Any]) -> list[SongSpec]:
         source_status=source_status,
         analysis_min_hz=analysis_min_hz,
         analysis_max_hz=analysis_max_hz,
+        style_category=style_category,
+        difficulty=difficulty,
+        tempo_bpm=tempo_bpm,
+        objective=objective,
+        performance_tips=performance_tips,
+        source_review=dict(source_review) if isinstance(source_review, Mapping) else None,
       )
     )
   return specs
@@ -288,6 +357,70 @@ def generate_pitch_map(
   return summarize_pitch_points(points, audio_duration_sec=len(audio) / sample_rate)
 
 
+def estimate_tempo_bpm(instrumental_path: Path) -> int:
+  """Estimate a usable whole-number tempo from the separated backing track."""
+  try:
+    import librosa
+    import numpy as np
+  except ImportError as exc:  # pragma: no cover - depends on local media toolchain
+    raise RuntimeError("tempo analysis requires librosa and numpy in the local media environment") from exc
+
+  audio, sample_rate = librosa.load(instrumental_path, sr=22_050, mono=True)
+  if len(audio) == 0:
+    raise RuntimeError("instrumental audio is empty")
+  estimates = np.asarray(librosa.feature.tempo(y=audio, sr=sample_rate), dtype=float).reshape(-1)
+  valid = estimates[np.isfinite(estimates) & (estimates > 0)]
+  if len(valid) == 0:
+    raise RuntimeError("tempo could not be estimated from the instrumental")
+
+  bpm = float(np.median(valid))
+  while bpm < 40:
+    bpm *= 2
+  while bpm > 220:
+    bpm /= 2
+  if not math.isfinite(bpm) or not 40 <= bpm <= 220:
+    raise RuntimeError("estimated tempo is outside the supported 40 to 220 BPM range")
+  return round(bpm)
+
+
+def probe_audio_duration_sec(audio_path: Path, *, ffprobe_bin: str = "ffprobe") -> float:
+  """Read the encoded audio duration so the stored catalog matches the MP3."""
+  result = subprocess.run(
+    [
+      ffprobe_bin,
+      "-v",
+      "error",
+      "-show_entries",
+      "format=duration",
+      "-of",
+      "default=noprint_wrappers=1:nokey=1",
+      str(audio_path),
+    ],
+    check=True,
+    capture_output=True,
+    text=True,
+  )
+  try:
+    duration = float(result.stdout.strip())
+  except ValueError as exc:
+    raise RuntimeError("ffprobe returned an invalid audio duration") from exc
+  if not math.isfinite(duration) or not 10 <= duration <= 600:
+    raise RuntimeError("encoded audio duration is outside the supported 10 to 600 second range")
+  return duration
+
+
+def _infer_difficulty(min_pitch_hz: float | None, max_pitch_hz: float | None, tempo_bpm: int) -> str:
+  """Use a transparent range/tempo heuristic for the catalog's difficulty filter."""
+  if min_pitch_hz is None or max_pitch_hz is None or min_pitch_hz <= 0 or max_pitch_hz < min_pitch_hz:
+    return "intermediate"
+  range_semitones = 12 * math.log2(max_pitch_hz / min_pitch_hz) if max_pitch_hz > min_pitch_hz else 0.0
+  if range_semitones >= 19 or tempo_bpm >= 150:
+    return "advanced"
+  if range_semitones <= 12 and tempo_bpm <= 100:
+    return "beginner"
+  return "intermediate"
+
+
 def _sha256(path: Path) -> str:
   digest = hashlib.sha256()
   with path.open("rb") as handle:
@@ -320,6 +453,7 @@ def process_song(
   spec: SongSpec,
   output_root: Path,
   *,
+  pitch_confidence_floor: float = 0.75,
   ytdlp_bin: str = "yt-dlp",
   demucs_bin: str = "demucs",
   ffmpeg_bin: str = "ffmpeg",
@@ -376,7 +510,9 @@ def process_song(
     pitch_map_path,
     min_frequency_hz=spec.analysis_min_hz,
     max_frequency_hz=spec.analysis_max_hz,
+    min_confidence=pitch_confidence_floor,
   )
+  tempo_bpm = spec.tempo_bpm or estimate_tempo_bpm(instrumental_path)
   instrumental_output = final_dir / "instrumental.mp3"
   _run(
     [
@@ -392,27 +528,53 @@ def process_song(
     ]
   )
 
+  encoded_duration_sec = probe_audio_duration_sec(instrumental_output)
+  analysis_duration_sec = float(pitch_summary["audio_duration_sec"])
+  if abs(encoded_duration_sec - analysis_duration_sec) > 2.0:
+    raise RuntimeError("instrumental and pitch-map durations do not match")
+  source_duration = None
+  if spec.source_review is not None:
+    source_duration = _finite_or_none(spec.source_review.get("duration_sec"))
+  if source_duration is not None and abs(encoded_duration_sec - source_duration) > 5.0:
+    raise RuntimeError("processed audio duration does not match the reviewed source recording")
+
+  difficulty = spec.difficulty or _infer_difficulty(
+    _finite_or_none(pitch_summary.get("min_pitch_hz")),
+    _finite_or_none(pitch_summary.get("max_pitch_hz")),
+    tempo_bpm,
+  )
+
   metadata = {
     "schema_version": 1,
     "drill_id": spec.drill_id,
     "title": spec.title,
     "artist": spec.artist,
+    "style_category": spec.style_category,
+    "difficulty": difficulty,
+    "tempo_bpm": tempo_bpm,
+    "objective": spec.objective,
+    "performance_tips": list(spec.performance_tips),
     "catalog_code": spec.catalog_code,
     "catalog_volume": spec.catalog_volume,
     "source_url": spec.source_url,
+    "source_status": spec.source_status,
     "rights_confirmed": spec.rights_confirmed,
     "pitch_map_kind": "observed_vocal_contour",
     "pitch_analysis": pitch_summary,
     "analysis_range_hz": {
       "min": spec.analysis_min_hz,
       "max": spec.analysis_max_hz,
-      "confidence_floor": 0.75,
+      "confidence_floor": pitch_confidence_floor,
     },
+    "pitch_confidence_floor": pitch_confidence_floor,
     "audio_sha256": _sha256(instrumental_output),
     "pitch_map_sha256": _sha256(pitch_map_path),
     "publish_status": "local_review_required",
   }
+  if spec.source_review is not None:
+    metadata["source_review"] = dict(spec.source_review)
   (final_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+  shutil.rmtree(work_dir)
   return metadata
 
 
@@ -470,10 +632,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         demucs_bin=args.demucs_bin,
         ffmpeg_bin=args.ffmpeg_bin,
       )
-      print(
-        f"{spec.drill_id}: local assets ready for review; "
-        f"{result['pitch_analysis']['point_count']} pitch points"
-      )
+      print(f"{spec.drill_id}: local assets ready for review; {result['pitch_analysis']['point_count']} pitch points")
     except Exception as exc:  # noqa: BLE001  # keep processing independent manifest entries
       failures += 1
       print(f"{spec.drill_id}: failed ({type(exc).__name__})")

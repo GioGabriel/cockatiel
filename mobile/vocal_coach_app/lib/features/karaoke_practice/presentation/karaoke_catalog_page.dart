@@ -33,6 +33,25 @@ class _KaraokeCatalogPageState extends State<KaraokeCatalogPage> {
   bool _hasError = false;
   int _selectedCategoryIndex = 0;
   String _searchQuery = '';
+  String? _artistFilter;
+  String? _difficultyFilter;
+  bool _backingTracksOnly = false;
+
+  bool get _hasFilters =>
+      _selectedCategoryIndex != 0 ||
+      _artistFilter != null ||
+      _difficultyFilter != null ||
+      _backingTracksOnly;
+
+  void _resetFilters() {
+    setState(() {
+      _selectedCategoryIndex = 0;
+      _artistFilter = null;
+      _difficultyFilter = null;
+      _backingTracksOnly = false;
+    });
+  }
+
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -174,11 +193,19 @@ class _KaraokeCatalogPageState extends State<KaraokeCatalogPage> {
     final selectedCategory =
         categories[_selectedCategoryIndex.clamp(0, categories.length - 1)];
 
-    final filteredDrills = selectedCategory.drills.where((drill) {
-      if (_searchQuery.isEmpty) return true;
-      return drill.title.toLowerCase().contains(_searchQuery) ||
-          drill.artistName.toLowerCase().contains(_searchQuery);
-    }).toList();
+    final artists = allCategory.drills
+        .map((song) => song.artistName.trim())
+        .where((artist) => artist.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    final filteredDrills = filterSongs(
+      selectedCategory.drills,
+      query: _searchQuery,
+      artist: _artistFilter,
+      difficulty: _difficultyFilter,
+      backingTracksOnly: _backingTracksOnly,
+    );
     return CustomScrollView(slivers: [
       SliverToBoxAdapter(
           child:
@@ -220,6 +247,57 @@ class _KaraokeCatalogPageState extends State<KaraokeCatalogPage> {
           ),
         ),
 
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+          child: ExpansionTile(
+            title: Text(_hasFilters ? 'Song filters applied' : 'Filter songs'),
+            leading: const Icon(Icons.tune),
+            childrenPadding: const EdgeInsets.only(bottom: 12),
+            children: [
+              DropdownButtonFormField<String>(
+                key: ValueKey(('artist', _artistFilter)),
+                initialValue:
+                    artists.contains(_artistFilter) ? _artistFilter : null,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Artist'),
+                items: [
+                  const DropdownMenuItem(child: Text('All artists')),
+                  for (final artist in artists)
+                    DropdownMenuItem(
+                        value: artist,
+                        child: Text(artist, overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (value) => setState(() => _artistFilter = value),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                key: ValueKey(('difficulty', _difficultyFilter)),
+                initialValue: _difficultyFilter,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Difficulty'),
+                items: [
+                  const DropdownMenuItem(child: Text('All levels')),
+                  for (final level in ['beginner', 'intermediate', 'advanced'])
+                    DropdownMenuItem(
+                        value: level, child: Text(formatSnakeCaseTitle(level))),
+                ],
+                onChanged: (value) => setState(() => _difficultyFilter = value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Backing tracks only'),
+                value: _backingTracksOnly,
+                onChanged: (value) =>
+                    setState(() => _backingTracksOnly = value),
+              ),
+              if (_hasFilters)
+                TextButton(
+                    onPressed: _resetFilters,
+                    child: const Text('Clear filters')),
+            ],
+          ),
+        ),
+
         // Filter Chips
         SizedBox(
           height: 64 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
@@ -251,9 +329,9 @@ class _KaraokeCatalogPageState extends State<KaraokeCatalogPage> {
             child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                    _searchQuery.isEmpty
-                        ? 'No songs are available in this category yet.'
-                        : 'No songs match your search. Try another title or artist.',
+                    _searchQuery.isEmpty && !_hasFilters
+                        ? 'No songs are available yet.'
+                        : 'No songs match. Try a different search or clear the filters.',
                     textAlign: TextAlign.center)))
       else
         SliverPadding(

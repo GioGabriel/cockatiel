@@ -5,6 +5,29 @@ import 'package:vocal_coach_app/shared/models/karaoke_models.dart';
 import 'package:vocal_coach_app/shared/models/training_models.dart';
 
 void main() {
+  test('search and filters combine without advertising missing backing tracks',
+      () {
+    const song = KaraokeDrill(
+        drillId: 'one',
+        title: 'One Way',
+        artistName: 'Hillsong UNITED',
+        styleCategory: 'worship',
+        difficulty: 'beginner',
+        durationSec: 180,
+        tempoBpm: 100,
+        vocalRange: {},
+        objective: '',
+        performanceTips: [],
+        melodyReference: [],
+        instrumentalUrl: 'https://example.com/song.mp3');
+    expect(
+        filterSongs([song],
+            query: ' united ', difficulty: 'beginner', backingTracksOnly: true),
+        [song]);
+    expect(filterSongs([song], difficulty: 'advanced'), isEmpty);
+    expect(filterSongs([song], artist: 'Victory Worship'), isEmpty);
+  });
+
   test('an unresponsive progress request cannot stall the song library',
       () async {
     const catalog = KaraokeCatalog(

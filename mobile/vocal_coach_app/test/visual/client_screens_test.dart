@@ -254,6 +254,18 @@ class _LoadingPreviewApi extends _PreviewApi {
 
 class _PreviewAnalyzer extends LiveAudioAnalyzer {
   final _frames = StreamController<LiveAudioFrame>.broadcast();
+
+  void sing(double hz) {
+    for (var i = 0; i < 4; i++) {
+      _frames.add(LiveAudioFrame(
+          timestampMs: i * 32,
+          loudnessDb: -20,
+          frequencyHz: hz,
+          voiced: true,
+          confidence: .98));
+    }
+  }
+
   @override
   Stream<LiveAudioFrame> get frames => _frames.stream;
   @override
@@ -323,6 +335,7 @@ AnalyticsTrends _trend(String range, {bool populated = false}) =>
             : []);
 
 void main() {
+  late _PreviewAnalyzer songAnalyzer;
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -549,7 +562,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'no_matching_song_12345');
     await tester.pumpAndSettle();
     expect(
-        find.text('No songs match your search. Try another title or artist.'),
+        find.text(
+            'No songs match. Try a different search or clear the filters.'),
         findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Open Sky');
     await tester.pumpAndSettle();
@@ -701,7 +715,8 @@ void main() {
             .first
             .drills
             .first,
-        contentClient: _PreviewSongContent()),
+        contentClient: _PreviewSongContent(),
+        analyzerFactory: () => songAnalyzer = _PreviewAnalyzer()),
     'review-wait': () => SessionFeedbackWaitPage(
         loadReview: () async =>
             FinalizeResponse(sessionId: 'preview', status: 'processing'),
@@ -965,7 +980,46 @@ void main() {
         }
         if (screen.key == 'song-session') {
           expect(find.text('Cockatiel Practice Library'), findsOneWidget);
-          expect(find.text('Pitch guide (optional)'), findsOneWidget);
+          if (height >= 568) {
+            expect(find.text('Pitch guide (optional)'), findsOneWidget);
+          }
+          final start = find.text('Start mic practice');
+          expect(start.hitTestable(), findsOneWidget);
+          await tester.tap(start);
+          await tester.pump();
+          final footer = find.byKey(const Key('karaoke-live-footer'));
+          expect(footer.hitTestable(), findsOneWidget);
+          expect(
+              find
+                  .descendant(of: footer, matching: find.text('Finish'))
+                  .hitTestable(),
+              findsOneWidget);
+          expect(find.text('Listening for your voice...'), findsWidgets);
+          songAnalyzer.sing(246.94);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(
+              find.descendant(
+                  of: footer, matching: find.text('A little higher')),
+              findsOneWidget);
+          songAnalyzer.sing(523.25);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(
+              find.descendant(
+                  of: footer, matching: find.text('A little lower')),
+              findsOneWidget,
+              reason: tester
+                  .widgetList<Text>(
+                      find.descendant(of: footer, matching: find.byType(Text)))
+                  .map((text) => text.data)
+                  .join(', '));
+          await tester.pump(const Duration(seconds: 3));
+          await tester.pump();
+          expect(
+              find.descendant(
+                  of: footer, matching: find.text('Microphone input stopped')),
+              findsOneWidget);
         }
         expect(tester.takeException(), isNull);
         if (width == 1440 &&

@@ -14,11 +14,11 @@ import '../../../core/state/app_state.dart';
 import '../../../shared/models/karaoke_models.dart';
 import '../../../shared/models/session_models.dart';
 import '../../../shared/utils/vocal_utils.dart';
-import '../../../shared/widgets/audio_waveform_visualizer.dart';
 import '../../ai_feedback_display/presentation/analysis_queue_page.dart';
 import '../../vocal_training/presentation/widgets/karaoke_pitch_visualizer.dart';
 import 'widgets/lyric_scroller.dart';
 import '../domain/song_content_parser.dart';
+import '../domain/live_coaching.dart';
 import '../domain/song_practice_review.dart';
 import '../../ai_feedback_display/presentation/feedback_page.dart';
 import '../../ai_feedback_display/presentation/session_feedback_wait_page.dart';
@@ -36,6 +36,7 @@ class KaraokeSingingPage extends StatefulWidget {
     required this.drill,
     required this.sessionId,
     this.contentClient,
+    this.analyzerFactory,
   });
 
   final ApiClient apiClient;
@@ -43,6 +44,7 @@ class KaraokeSingingPage extends StatefulWidget {
   final KaraokeDrill drill;
   final String sessionId;
   final KaraokeContentClient? contentClient;
+  final LiveAudioAnalyzer Function()? analyzerFactory;
 
   @override
   State<KaraokeSingingPage> createState() => _KaraokeSingingPageState();
@@ -59,6 +61,8 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<PlayerState>? _playerStateSub;
   Timer? _micOnlyTimer;
+  Timer? _microphoneWatchdog;
+  bool _microphoneStalled = false;
   final Stopwatch _micOnlyStopwatch = Stopwatch();
 
   bool _isLoading = true;
@@ -86,12 +90,13 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   @override
   void initState() {
     super.initState();
-    _analyzer = LiveAudioAnalyzer(
-      minFrequencyHz: defaultLivePitchMinFrequencyHz,
-      // Keep the live detector wide enough for the upper end of a valid song
-      // map; target-relative guidance still decides whether the note is right.
-      maxFrequencyHz: defaultLivePitchMaxFrequencyHz,
-    );
+    _analyzer = widget.analyzerFactory?.call() ??
+        LiveAudioAnalyzer(
+          minFrequencyHz: defaultLivePitchMinFrequencyHz,
+          // Keep the live detector wide enough for the upper end of a valid song
+          // map; target-relative guidance still decides whether the note is right.
+          maxFrequencyHz: defaultLivePitchMaxFrequencyHz,
+        );
     _metricAccumulator = VocalMetricAccumulator();
     _pitchGuidance = LivePitchGuidanceController();
     _contentClient = widget.contentClient ?? KaraokeContentClient();
@@ -124,10 +129,6 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
         if (!mounted) return;
         _stages = parseSongPitchMap(decoded);
       }
-      if (_stages.isEmpty) {
-        notices.add(
-            'A pitch guide is unavailable for this song. Live microphone feedback is still active.');
-      }
 
       if (widget.drill.instrumentalUrl.isNotEmpty) {
         try {
@@ -142,6 +143,15 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       } else {
         notices.add(
             'Instrumental audio is unavailable. Mic-only practice is available.');
+      }
+
+      if (!_hasInstrumentalAudio && _stages.isEmpty) {
+        _stages = songMelodyStages(widget.drill.melodyReference,
+            tempoBpm: widget.drill.tempoBpm);
+      }
+      if (_stages.isEmpty) {
+        notices.add(
+            'A pitch guide is unavailable for this song. Live microphone feedback is still active.');
       }
 
       if (!mounted) return;
@@ -210,6 +220,8 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     setState(() {
       _isPlaying = true;
       _liveCoachCue = 'Listening for your voice...';
+      _microphoneStalled = false;
+      _liveAmplitude = 0;
       _liveCentsError = null;
       _liveFrequencyHz = null;
     });
@@ -232,7 +244,10 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       await _analyzer.stop();
       return;
     }
+    _watchMicrophone();
     _audioSub = _analyzer.frames.listen((frame) {
+      if (!mounted || !_isPlaying) return;
+      _watchMicrophone();
       final elapsed = _currentPosition.inMilliseconds / 1000.0;
       final currentStage = _currentStage(elapsed);
       final targetHz = currentStage == null
@@ -260,13 +275,16 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
         centsError: centsError ?? 0,
         clippingRatio: frame.clippingRatio ?? 0,
       );
-      final normalizedAmplitude =
-          ((frame.loudnessDb + 60) / 60).clamp(0.0, 1.0);
+      final normalizedAmplitude = frame.loudnessDb.isFinite
+          ? ((frame.loudnessDb + 60) / 60).clamp(0.0, 1.0)
+          : 0.0;
 
       if (mounted) {
         setState(() {
+          _microphoneStalled = false;
           _liveAmplitude = normalizedAmplitude;
-          _liveCentsError = centsError;
+          _liveCentsError =
+              _pitchGuidance.lastFrameMeasurable ? centsError : null;
           _liveFrequencyHz =
               _pitchGuidance.lastFrameMeasurable ? measuredFrequencyHz : null;
           _liveCoachCue = guidance.message;
@@ -292,7 +310,9 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
           confidence: frame.confidence,
         ),
       );
-    });
+    }, onError: (Object error, StackTrace stack) {
+      _markMicrophoneStalled();
+    }, onDone: _markMicrophoneStalled);
 
     if (!_hasInstrumentalAudio) {
       _startMicOnlyClock();
@@ -316,10 +336,29 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     }
   }
 
+  void _watchMicrophone() {
+    _microphoneWatchdog?.cancel();
+    _microphoneWatchdog =
+        Timer(const Duration(seconds: 3), _markMicrophoneStalled);
+  }
+
+  void _markMicrophoneStalled() {
+    if (!mounted || !_isPlaying) return;
+    _pitchGuidance.reset();
+    setState(() {
+      _microphoneStalled = true;
+      _liveAmplitude = 0;
+      _liveFrequencyHz = null;
+      _liveCentsError = null;
+      _liveCoachCue = 'Microphone input stopped';
+    });
+  }
+
   Future<void> _finishSession() async {
     if (_isFinishing) return;
     _isFinishing = true;
 
+    _microphoneWatchdog?.cancel();
     final elapsedSec = _currentPosition.inSeconds;
     _stopMicOnlyClock();
     setState(() {
@@ -391,6 +430,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
 
   @override
   void dispose() {
+    _microphoneWatchdog?.cancel();
     _stopMicOnlyClock();
     _player.dispose();
     _analyzer.dispose();
@@ -429,6 +469,15 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       appBar: AppBar(
           title: Text(widget.drill.title,
               maxLines: 1, overflow: TextOverflow.ellipsis)),
+      bottomNavigationBar: _isPlaying
+          ? _buildLiveFooter()
+          : _reviewError == null
+              ? SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: _buildStartControls(),
+                )
+              : null,
       body: VoiceStageBackground(
           child: SafeArea(child: LayoutBuilder(builder: (context, constraints) {
         return ListView(
@@ -446,6 +495,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                       currentPosition: _currentPosition,
                       emptyMessage:
                           'Synchronized lyrics are unavailable. Follow the pitch guide or practice by ear.')),
+              if (_isPlaying) _buildLiveCoachCard(),
               ExpansionTile(
                   title: const Text('Pitch guide (optional)'),
                   children: [
@@ -480,7 +530,6 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                                 _isPlaying ? _pitchGuidance.current : null))
                   ]),
               const SizedBox(height: 12),
-              if (_isPlaying) _buildLiveCoachCard(),
               if (_contentNotices.isNotEmpty)
                 ExpansionTile(
                     title: const Text('Song availability'),
@@ -508,18 +557,56 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                         _startSinging();
                       },
                       child: const Text('Start a new take')),
-              ] else
-                Center(
-                    child: _isPlaying
-                        ? _buildPlayingControls()
-                        : _buildStartControls()),
+              ],
             ]);
       }))),
     );
   }
 
   Widget _buildLiveCoachCard() {
-    final cents = _liveCentsError;
+    final elapsedSec = _currentPosition.inMilliseconds / 1000;
+    final target = _currentStage(elapsedSec);
+    final nextTargetIndex = target == null
+        ? _stages.indexWhere((stage) => stage.startSec > elapsedSec)
+        : -1;
+    final secondsUntilEntry = nextTargetIndex < 0
+        ? null
+        : (_stages[nextTargetIndex].startSec - elapsedSec).ceil();
+    final cents = target == null ? null : _liveCentsError;
+    final position = karaokePitchPosition(cents);
+    final targetHz = target?.target.frequencyHz ??
+        (target == null
+            ? null
+            : frequencyHzForPitchLabel(target.targetLabel,
+                key: target.target.key, octave: target.target.octave));
+    final heardHz = target == null ? null : _liveFrequencyHz;
+    final cue = _pitchGuidance.current.cue;
+    final cueIcon = switch (cue) {
+      LivePitchCue.tooLow => Icons.arrow_upward_rounded,
+      LivePitchCue.tooHigh => Icons.arrow_downward_rounded,
+      LivePitchCue.onTarget => Icons.check_circle_outline_rounded,
+      LivePitchCue.holdSteady => Icons.horizontal_rule_rounded,
+      LivePitchCue.takeBreath => Icons.music_note_rounded,
+      _ => Icons.mic_none_rounded,
+    };
+    final advice = _microphoneStalled
+        ? 'Check the selected input, then finish and start a fresh take if needed.'
+        : switch (cue) {
+            LivePitchCue.tooLow => 'Slide gently up toward the center.',
+            LivePitchCue.tooHigh => 'Ease the note down toward the center.',
+            LivePitchCue.onTarget => 'Keep this pitch as the note continues.',
+            LivePitchCue.holdSteady => 'Hold the vowel at a steady pitch.',
+            LivePitchCue.tooLoud =>
+              'Sing more softly or move back from the mic.',
+            LivePitchCue.tooQuiet =>
+              'Move closer to the mic and sing comfortably.',
+            LivePitchCue.noClearNote => 'Try holding one clear vowel.',
+            LivePitchCue.takeBreath when _stages.isEmpty =>
+              'This song has no pitch reference. Follow the lyrics and the input meter.',
+            LivePitchCue.takeBreath =>
+              'Watch the lyrics for your next entrance.',
+            _ => 'Sing at a comfortable volume.',
+          };
     final theme = Theme.of(context);
     return Semantics(
       liveRegion: true,
@@ -531,46 +618,79 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AudioWaveformVisualizer(
-              amplitude: _liveAmplitude,
-              isActive: _isPlaying,
-              barCount: 16,
-              barWidth: 2.5,
-              barSpacing: 2,
-              maxBarHeight: 32,
-              minBarHeight: 3,
-              glowEnabled: false,
-              activeColor: theme.colorScheme.primary,
-              style: WaveformStyle.mirrored,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _liveCoachCue,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    cents == null
-                        ? 'Local microphone feedback'
-                        : '${cents.abs().round()} cents from the target',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Row(children: [
+              Icon(cueIcon, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text(
+                _stages.isEmpty && cue == LivePitchCue.takeBreath
+                    ? 'Follow the lyrics'
+                    : _liveCoachCue,
+                style: theme.textTheme.titleSmall,
+              )),
+            ]),
+            Text(advice, style: theme.textTheme.bodySmall),
+            if (_stages.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(spacing: 16, runSpacing: 4, children: [
+                Text(targetHz == null
+                    ? 'Target: rest'
+                    : 'Target: ${noteLabelForFrequency(targetHz)}'),
+                Text(heardHz == null
+                    ? 'Voice: waiting'
+                    : 'Voice: ${noteLabelForFrequency(heardHz)}'),
+              ]),
+              const SizedBox(height: 4),
+              SizedBox(
+                  height: 24,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                          height: 6,
+                          decoration: BoxDecoration(
+                              color: theme.colorScheme.outlineVariant,
+                              borderRadius: BorderRadius.circular(3))),
+                      FractionallySizedBox(
+                          widthFactor: .3,
+                          child: Container(
+                              height: 6,
+                              color: theme.colorScheme.primaryContainer)),
+                      Container(
+                          width: 2,
+                          height: 14,
+                          color: theme.colorScheme.onSurface),
+                      if (position != null)
+                        Align(
+                            alignment: Alignment(position * 2 - 1, 0),
+                            child: Icon(Icons.circle,
+                                size: 16, color: theme.colorScheme.primary)),
+                    ],
+                  )),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Text('Flat', style: theme.textTheme.labelSmall),
+                Text('Target', style: theme.textTheme.labelSmall),
+                Text('Sharp', style: theme.textTheme.labelSmall),
+              ]),
+              if (cents != null && position != null)
+                Text(
+                    cents.abs() < 1
+                        ? 'Centered'
+                        : '${cents.abs().round()} cents ${cents < 0 ? 'flat' : 'sharp'}',
+                    style: theme.textTheme.bodySmall),
+            ],
+            const SizedBox(height: 8),
+            if (secondsUntilEntry != null && secondsUntilEntry <= 5)
+              Text('Next pitch target in ${secondsUntilEntry}s',
+                  style: theme.textTheme.bodySmall),
+            Text('Microphone input', style: theme.textTheme.labelSmall),
+            const SizedBox(height: 4),
+            LinearProgressIndicator(
+                value: _liveAmplitude,
+                semanticsLabel: 'Microphone input level'),
           ],
         ),
       ),
@@ -590,39 +710,33 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     );
   }
 
-  Widget _buildPlayingControls() {
-    final theme = Theme.of(context);
+  Widget _buildLiveFooter() {
+    final colors = Theme.of(context).colorScheme;
+    final cue = _pitchGuidance.current.cue;
+    final text = _stages.isEmpty && cue == LivePitchCue.takeBreath
+        ? 'Follow the lyrics'
+        : _liveCoachCue;
     return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _finishSession,
-        borderRadius: BorderRadius.circular(30),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: theme.colorScheme.outline,
-              width: 1,
+      key: const Key('karaoke-live-footer'),
+      color: colors.surfaceContainerHigh,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.stop_rounded, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                'FINISH',
-                style: TextStyle(
-                  color: theme.colorScheme.onSurface,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ],
-          ),
+            const SizedBox(width: 8),
+            FilledButton.tonal(
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+              onPressed: _finishSession,
+              child: const Text('Finish'),
+            ),
+          ],
         ),
       ),
     );

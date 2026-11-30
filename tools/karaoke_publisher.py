@@ -392,7 +392,7 @@ def _frequency_to_midi(frequency_hz: float) -> int:
   midi = 69.0 + 12.0 * math.log2(frequency_hz / 440.0)
   if not math.isfinite(midi):
     raise PublishError("pitch map contains an invalid note")
-  return max(0, min(127, int(round(midi))))
+  return max(0, min(127, round(midi)))
 
 
 def _midi_to_note(midi: int) -> str:
@@ -464,8 +464,8 @@ def build_catalog_document(
   analysis = artifacts.metadata.get("pitch_analysis")
   if not isinstance(analysis, Mapping):
     raise PublishError("metadata pitch_analysis is required to create a catalog document")
-  duration_sec = int(round(_metadata_number(analysis, "audio_duration_sec")))
-  tempo_bpm = int(round(_metadata_number(artifacts.metadata, "tempo_bpm")))
+  duration_sec = round(_metadata_number(analysis, "audio_duration_sec"))
+  tempo_bpm = round(_metadata_number(artifacts.metadata, "tempo_bpm"))
   if not 10 <= duration_sec <= 600:
     raise PublishError("metadata audio duration must be between 10 and 600 seconds")
   if not 40 <= tempo_bpm <= 220:
@@ -511,9 +511,7 @@ def build_catalog_document(
     "catalog_volume": spec.catalog_volume or "",
     "rights_confirmed": True,
     "pitch_map_kind": artifacts.metadata.get("pitch_map_kind"),
-    "publication_approval_basis": artifacts.metadata.get(
-      "approval_basis", "explicit_user_publication_authorization"
-    ),
+    "publication_approval_basis": artifacts.metadata.get("approval_basis", "explicit_user_publication_authorization"),
     "source_url": spec.source_url or "",
   }
   return document

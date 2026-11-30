@@ -1,7 +1,21 @@
+import 'package:vocal_coach_app/shared/models/karaoke_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vocal_coach_app/features/karaoke_practice/domain/song_content_parser.dart';
 
 void main() {
+  test('catalog melody converts beats to playback time and skips invalid notes',
+      () {
+    final stages = songMelodyStages(const [
+      MelodyNote(note: 'E4', startBeat: 4, durationBeats: 2),
+      MelodyNote(note: 'invalid', startBeat: 2, durationBeats: 1),
+      MelodyNote(note: 'C4', startBeat: 0, durationBeats: 4),
+    ], tempoBpm: 120);
+    expect(stages.map((stage) => stage.targetLabel), ['C4', 'E4']);
+    expect(stages.map((stage) => stage.startSec), [0, 2]);
+    expect(stages.map((stage) => stage.endSec), [2, 3]);
+    expect(songMelodyStages(const [], tempoBpm: 0), isEmpty);
+  });
+
   test('enhanced LRC preserves exact word timing and strips timing tags', () {
     final line = parseSongLyrics(
             '[offset:500]\n[00:10.00]<00:10.00>Sing <00:10.70>with <00:12.00>me<00:14.00>')

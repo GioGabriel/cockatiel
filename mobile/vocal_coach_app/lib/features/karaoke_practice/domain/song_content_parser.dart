@@ -1,3 +1,5 @@
+import '../../../shared/models/karaoke_models.dart';
+import '../../../shared/utils/vocal_utils.dart';
 import '../../../shared/models/session_models.dart';
 
 class LyricLine {
@@ -130,4 +132,38 @@ List<LyricLine> parseSongLyrics(String lrc) {
   }
   lines.sort((a, b) => a.time.compareTo(b.time));
   return lines;
+}
+
+/// Converts catalog beat timings to a guide for mic-only practice.
+List<TrainingRuntimeStage> songMelodyStages(
+  List<MelodyNote> notes, {
+  required int tempoBpm,
+}) {
+  if (tempoBpm <= 0) return [];
+  final beatSeconds = 60 / tempoBpm;
+  final stages = <TrainingRuntimeStage>[];
+  for (final note in notes) {
+    if (!note.startBeat.isFinite ||
+        note.startBeat < 0 ||
+        !note.durationBeats.isFinite ||
+        note.durationBeats <= 0 ||
+        frequencyHzForPitchLabel(note.note) == null) {
+      continue;
+    }
+    final start = note.startBeat * beatSeconds;
+    final duration = note.durationBeats * beatSeconds;
+    final end = start + duration;
+    if (!end.isFinite || end <= start) continue;
+    stages.add(TrainingRuntimeStage(
+      stageId: 'melody_${stages.length}',
+      title: note.note,
+      targetLabel: note.note,
+      instruction: 'Match the guide note',
+      startSec: start,
+      durationSec: duration,
+      endSec: end,
+    ));
+  }
+  return stages
+    ..sort((first, second) => first.startSec.compareTo(second.startSec));
 }

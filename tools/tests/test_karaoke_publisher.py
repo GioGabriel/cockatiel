@@ -1,5 +1,5 @@
-import json
 import io
+import json
 from hashlib import sha256
 from urllib.error import HTTPError
 
@@ -11,8 +11,8 @@ from ..karaoke_publisher import (
   CloudinaryUploader,
   FirestoreCatalogWriter,
   PublishError,
-  build_cloudinary_signature,
   build_catalog_document,
+  build_cloudinary_signature,
   load_publish_artifacts,
   publish_song,
 )
@@ -46,10 +46,12 @@ def _write_assets(
   pitch_map = asset_dir / "pitch_map.json"
   audio.write_bytes(b"audio")
   pitch_map.write_text(
-    json.dumps([
-      {"time": 0.0, "pitch": 261.63},
-      {"time": 0.5, "pitch": 293.66},
-    ]),
+    json.dumps(
+      [
+        {"time": 0.0, "pitch": 261.63},
+        {"time": 0.5, "pitch": 293.66},
+      ]
+    ),
     encoding="utf-8",
   )
   metadata = {
@@ -79,9 +81,7 @@ def test_cloudinary_signature_is_deterministic_and_sorted() -> None:
 
 
 def test_cloudinary_signature_matches_documented_minimal_example() -> None:
-  assert build_cloudinary_signature({"timestamp": 1315060510}, "abcd") == (
-    "a21ad0f63beb4de2e5575204b79ab90bffb02c10"
-  )
+  assert build_cloudinary_signature({"timestamp": 1315060510}, "abcd") == ("a21ad0f63beb4de2e5575204b79ab90bffb02c10")
 
 
 def test_cloudinary_http_error_reports_status_without_response_body(monkeypatch, tmp_path) -> None:

@@ -6,14 +6,16 @@ class ProfileGenderField extends StatelessWidget {
       {super.key, required this.value, required this.onChanged});
   final ProfileGender? value;
   final ValueChanged<ProfileGender?> onChanged;
+  static const _choices = [ProfileGender.male, ProfileGender.female];
+
   @override
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         DropdownButtonFormField<ProfileGender>(
-          initialValue: value,
+          initialValue: _choices.contains(value) ? value : null,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Gender (optional)'),
-          items: ProfileGender.values
+          items: _choices
               .map((gender) => DropdownMenuItem(
                   value: gender, child: Text(profileGenderLabel(gender))))
               .toList(),

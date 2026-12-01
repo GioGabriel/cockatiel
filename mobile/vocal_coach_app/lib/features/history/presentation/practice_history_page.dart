@@ -319,6 +319,7 @@ class _SessionLogCardState extends State<_SessionLogCard> {
         await Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => FeedbackPage(
+              apiClient: widget.apiClient,
               result: FinalizeResponse(
                 sessionId: widget.session.sessionId,
                 status: 'completed',

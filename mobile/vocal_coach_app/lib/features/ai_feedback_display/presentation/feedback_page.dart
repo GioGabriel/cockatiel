@@ -1,3 +1,6 @@
+import '../../../core/network/api_client.dart';
+import 'review_question.dart';
+import 'widgets_review_coach.dart';
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 import 'package:flutter/material.dart';
 
@@ -55,7 +58,9 @@ const _metricDescriptions = {
 };
 
 class FeedbackPage extends StatelessWidget {
-  const FeedbackPage({super.key, required this.result});
+  const FeedbackPage({super.key, required this.result, this.apiClient});
+
+  final ApiClient? apiClient;
 
   final FinalizeResponse result;
 
@@ -170,19 +175,32 @@ class FeedbackPage extends StatelessWidget {
                                   ]))),
                         ],
                       ])),
-                  if (feedback.improvements.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    StudioCard(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text('Your next small step',
-                              style: theme.textTheme.titleMedium),
-                          const SizedBox(height: 8),
-                          Text(feedback.improvements.first,
-                              maxLines: 3, overflow: TextOverflow.ellipsis),
-                        ])),
-                  ],
+                  const SizedBox(height: 16),
+                  ReviewCoach(feedback: feedback),
+                  if (apiClient case final client?)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: ReviewQuestion(ask: (question) async {
+                          final reply = await client.askTakeCoach(
+                              result.sessionId, question);
+                          final refs = (reply['segment_ids'] as List)
+                              .whereType<String>()
+                              .toSet();
+                          final labels = feedback.scoreBreakdown?.segments
+                                  .where((segment) =>
+                                      refs.contains(segment.segmentId))
+                                  .map((segment) => segment.label)
+                                  .whereType<String>()
+                                  .toSet() ??
+                              <String>{};
+                          final answer = reply['answer'] as String;
+                          return labels.isEmpty
+                              ? answer
+                              : '$answer\n\nMeasured sections · ${labels.join(', ')}';
+                        }),
+                      ),
+                    ),
                   const SizedBox(height: 16),
                   Card(
                       child: ExpansionTile(

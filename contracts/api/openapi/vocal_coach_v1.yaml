@@ -88,6 +88,92 @@ paths:
       responses:
         "201":
           description: Created
+  /v1/sessions/{session_id}/coach/question:
+    post:
+      summary: Answer a question using the caller's measured take
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: {type: string, minLength: 1, maxLength: 500}
+      responses:
+        '200':
+          description: Coaching answer and validated evidence references
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, segment_ids]
+                properties:
+                  answer: {type: string}
+                  segment_ids:
+                    type: array
+                    items: {type: string}
+        '401':
+          description: Authentication required
+        '404':
+          description: Session unavailable to the caller
+        '422':
+          description: Invalid question or insufficient measured evidence
+        '429':
+          description: Coaching busy
+        '503':
+          description: Gemini unavailable
+  /v1/sessions/coach/practice-plan:
+    post:
+      summary: Generate a plan from the caller's recent measured takes
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Practice plan with catalog exercises
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [focus, steps, exercises]
+                properties:
+                  focus: {type: string}
+                  steps:
+                    type: array
+                    items:
+                      type: object
+                      required: [exercise_id, instruction, session_refs]
+                      properties:
+                        exercise_id: {type: string}
+                        instruction: {type: string}
+                        session_refs:
+                          type: array
+                          items: {type: string}
+                  exercises:
+                    type: array
+                    items:
+                      type: object
+                      required: [exercise_id, exercise_name, category_id]
+                      properties:
+                        exercise_id: {type: string}
+                        exercise_name: {type: string}
+                        category_id: {type: string}
+        '401':
+          description: Authentication required
+        '422':
+          description: Insufficient measured evidence
+        '429':
+          description: Coaching busy
+        '503':
+          description: Gemini unavailable
   /v1/sessions/{session_id}/metrics:
     post:
       summary: Submit canonical metric batch

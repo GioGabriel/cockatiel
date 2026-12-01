@@ -4,7 +4,9 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, Query
 
 from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
 
+from app.ai_engine.orchestrator import personal_coach
 from app.api.v1.dependencies import get_current_user
 from app.api.v1.schemas import (
   FinalizeOut,
@@ -17,6 +19,7 @@ from app.api.v1.schemas import (
 from app.core.config import settings
 from app.core.exceptions import ApiError
 from app.modules.sessions.service import SessionService
+from app.modules.training.service import get_training_recommendations
 from app.queue.producers.ai_evaluation import enqueue_ai_evaluation
 
 
@@ -62,6 +65,66 @@ async def list_sessions(
     force_refresh=force_refresh,
   )
   return [SessionOut(**session) for session in sessions]
+
+
+class PracticePlanExercise(BaseModel):
+  exercise_id: str
+  exercise_name: str
+  category_id: str
+
+
+class PracticePlanResult(personal_coach.PracticePlan):
+  exercises: list[PracticePlanExercise]
+
+
+@router.post("/coach/practice-plan", response_model=PracticePlanResult)
+def generate_practice_plan(
+  current_user: dict = Depends(get_current_user),
+  svc: SessionService = Depends(get_session_service),
+) -> PracticePlanResult:
+  uid = current_user["uid"]
+  takes = personal_coach.recent_take_evidence(svc.list_sessions_for_user(user_id=uid))
+  if len(takes) < 2:
+    raise ApiError(code="COACH_EVIDENCE", message="Complete two scored takes to build a personal plan.", status_code=422)
+  exercises = get_training_recommendations(uid)["items"]
+  if not exercises:
+    raise ApiError(code="COACH_EVIDENCE", message="No practice exercises are available.", status_code=422)
+  exercise_ids = {exercise["exercise_id"] for exercise in exercises}
+  take_ids = {take["id"] for take in takes}
+  plan = personal_coach.generate(
+    user_id=uid,
+    response_type=personal_coach.PracticePlan,
+    data={"request": "Build a short plan grounded in recurring patterns across these takes. Choose only listed exercises.",
+          "takes": takes, "exercises": exercises},
+    validate=lambda plan: plan.validate_references(exercise_ids, take_ids),
+  )
+  selected = {step.exercise_id for step in plan.steps}
+  return PracticePlanResult(
+    **plan.model_dump(),
+    exercises=[PracticePlanExercise(**exercise) for exercise in exercises if exercise["exercise_id"] in selected],
+  )
+
+
+@router.post("/{session_id}/coach/question", response_model=personal_coach.CoachAnswer)
+def answer_coach_question(
+  session_id: str,
+  payload: personal_coach.CoachQuestion,
+  current_user: dict = Depends(get_current_user),
+  svc: SessionService = Depends(get_session_service),
+) -> personal_coach.CoachAnswer:
+  uid = current_user["uid"]
+  session = svc.get_session(session_id=session_id, user_id=uid)
+  evidence = personal_coach.measured_evidence(session.get("feedback"))
+  if session.get("status") != "completed" or evidence is None:
+    raise ApiError(code="COACH_EVIDENCE", message="This take needs a completed review with enough measured evidence.",
+                   status_code=422)
+  allowed = {segment["segment_id"] for segment in evidence["segments"]}
+  return personal_coach.generate(
+    user_id=uid,
+    response_type=personal_coach.CoachAnswer,
+    data={"question": payload.question, "exercise": session.get("exercise_type"), "evidence": evidence},
+    validate=lambda answer: answer.validate_references(allowed),
+  )
 
 
 @router.get("/{session_id}", response_model=SessionOut)

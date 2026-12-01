@@ -94,6 +94,7 @@ class _QueueJobCard extends StatelessWidget {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => FeedbackPage(
+            apiClient: apiClient,
             result: FinalizeResponse(
               sessionId: job.sessionId,
               status: 'completed',

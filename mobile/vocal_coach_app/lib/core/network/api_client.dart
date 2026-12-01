@@ -157,6 +157,30 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> askTakeCoach(
+      String sessionId, String question) async {
+    final response = await _httpClient
+        .post(
+          _apiUri('sessions/${Uri.encodeComponent(sessionId)}/coach/question'),
+          headers: await _headers(),
+          body: jsonEncode({'question': question}),
+        )
+        .timeout(const Duration(seconds: 30));
+    _throwIfError(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> generatePracticePlan() async {
+    final response = await _httpClient
+        .post(
+          _apiUri('sessions/coach/practice-plan'),
+          headers: await _headers(),
+        )
+        .timeout(const Duration(seconds: 30));
+    _throwIfError(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
   Future<SessionDetailsResponse> fetchSession(
       {required String sessionId}) async {
     final response = await _httpClient.get(

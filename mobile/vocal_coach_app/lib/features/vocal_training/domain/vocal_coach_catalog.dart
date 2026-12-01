@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/models/training_models.dart';
+
 class VocalExercise {
   const VocalExercise({
     required this.id,
@@ -18,6 +20,66 @@ class VocalExercise {
     this.measurementPlan = const [],
     this.measurementLimits = const [],
   });
+
+  factory VocalExercise.fromTrainingExercise(TrainingExercise exercise) {
+    return VocalExercise(
+      id: exercise.exerciseId,
+      name: exercise.name,
+      description: exercise.description,
+      objective: exercise.objective,
+      whatYouDo: exercise.whatYouDo,
+      requiresMicrophone: exercise.requiresMicrophone,
+      exerciseMode: exercise.exerciseMode,
+      instructions: exercise.instructions,
+      aiFocus: exercise.aiFocus,
+      difficulty: _titleCase(exercise.defaultDifficulty),
+      focusMetrics: exercise.focusMetrics
+          .map((metric) => _displayMetricLabel(metric, exercise.exerciseMode))
+          .toList(),
+      recommendedOrder: exercise.recommendedOrder,
+      trainingBasis: exercise.trainingBasis,
+      measurementPlan: exercise.measurementPlan,
+      measurementLimits: exercise.measurementLimits,
+    );
+  }
+
+  static String _titleCase(String value) {
+    if (value.isEmpty) {
+      return value;
+    }
+    return value[0].toUpperCase() + value.substring(1).toLowerCase();
+  }
+
+  static String _displayMetricLabel(String value, String exerciseMode) {
+    final normalized = value.replaceAll('_', ' ').trim().toLowerCase();
+    if (exerciseMode == 'breathing_timer') {
+      switch (normalized) {
+        case 'phase completion rate':
+        case 'phase completion':
+          return 'Phase completion';
+        case 'pace adherence':
+          return 'Pace adherence';
+        case 'breath control':
+          return 'Breath control';
+        case 'cycle consistency':
+          return 'Cycle consistency';
+        case 'completion rate':
+          return 'Completion rate';
+        case 'interruptions':
+        case 'interruption count':
+          return 'Interruptions';
+        case 'timing accuracy':
+          return 'Pace adherence';
+        case 'pitch stability':
+          return 'Breath steadiness';
+        case 'note transition smoothness':
+          return 'Phase transitions';
+        default:
+          return _titleCase(normalized);
+      }
+    }
+    return _titleCase(normalized);
+  }
 
   final String id;
   final String name;

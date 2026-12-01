@@ -43,3 +43,19 @@ def test_feedback_prompt_includes_evidence_for_user_facing_coaching():
   assert "Gentle pitch-centering practice" in prompt
   assert "onset delay" in prompt
   assert "cannot measure airflow" in prompt
+
+
+def test_feedback_prompt_preserves_measured_song_section_and_instructs_specific_retry():
+  from app.ai_engine.prompt_management.templates.v1 import SYSTEM_PROMPT, render_user_prompt
+
+  section = {"segment_id": "song_section_15000_30000", "label": "0:15–0:30", "status": "measured"}
+  prompt = render_user_prompt(
+    overall_score=72,
+    exercise_type="karaoke",
+    strengths=[],
+    improvements=[],
+    score_breakdown={"segments": [section]},
+  )
+  assert section["segment_id"] in prompt
+  assert "song section" in SYSTEM_PROMPT
+  assert "one change" in SYSTEM_PROMPT

@@ -21,6 +21,9 @@ String? voiceEvidenceSaveError(int sampleCount) {
 class VocalMetricFrame {
   const VocalMetricFrame({
     required this.timestampMs,
+    this.segmentTimestampMs,
+    this.evidenceSegmentId,
+    this.evidenceSegmentLabel,
     required this.targetId,
     this.targetLabel,
     required this.targetFrequencyHz,
@@ -37,6 +40,9 @@ class VocalMetricFrame {
   });
 
   final int timestampMs;
+  final int? segmentTimestampMs;
+  final String? evidenceSegmentId;
+  final String? evidenceSegmentLabel;
   final String? targetId;
   final String? targetLabel;
   final double? targetFrequencyHz;
@@ -334,18 +340,18 @@ class VocalMetricAccumulator {
     } else {
       _noTargetFrameCount += 1;
     }
-    final segmentId = frame.targetId?.trim();
+    final segmentId = (frame.evidenceSegmentId ?? frame.targetId)?.trim();
     if (segmentId != null && segmentId.isNotEmpty) {
       _lastSegmentId = segmentId;
       final segment = _segments.putIfAbsent(
         segmentId,
         () => _SegmentAccumulator(
           segmentId: segmentId,
-          label: frame.targetLabel,
+          label: frame.evidenceSegmentLabel ?? frame.targetLabel,
         ),
       );
       segment.addFrame(
-        timestampMs: frame.timestampMs,
+        timestampMs: frame.segmentTimestampMs ?? frame.timestampMs,
         targetHz: targetHz,
         frequencyHz: frame.frequencyHz,
         hasVoice: hasVoice,

@@ -17,8 +17,11 @@ import '../../../shared/utils/vocal_utils.dart';
 import '../../ai_feedback_display/presentation/analysis_queue_page.dart';
 import '../../vocal_training/presentation/widgets/karaoke_pitch_visualizer.dart';
 import 'widgets/lyric_scroller.dart';
+import 'karaoke_take_result_page.dart';
 import '../domain/song_content_parser.dart';
 import '../domain/live_coaching.dart';
+import '../domain/karaoke_take_score.dart';
+import '../domain/karaoke_practice_section.dart';
 import '../domain/song_practice_review.dart';
 import '../../ai_feedback_display/presentation/feedback_page.dart';
 import '../../ai_feedback_display/presentation/session_feedback_wait_page.dart';
@@ -37,6 +40,8 @@ class KaraokeSingingPage extends StatefulWidget {
     required this.sessionId,
     this.contentClient,
     this.analyzerFactory,
+    this.practiceSection,
+    this.previousSectionScore,
   });
 
   final ApiClient apiClient;
@@ -45,6 +50,8 @@ class KaraokeSingingPage extends StatefulWidget {
   final String sessionId;
   final KaraokeContentClient? contentClient;
   final LiveAudioAnalyzer Function()? analyzerFactory;
+  final KaraokePracticeSection? practiceSection;
+  final double? previousSectionScore;
 
   @override
   State<KaraokeSingingPage> createState() => _KaraokeSingingPageState();
@@ -68,6 +75,9 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   bool _isLoading = true;
   bool _isPlaying = false;
   bool _isFinishing = false;
+  int? _finishedDurationSec;
+  int? _finishedPositionMs;
+  bool _retryRequested = false;
   String? _reviewError;
   bool _requiresNewTake = false;
   final _review = SongPracticeReviewController();
@@ -156,11 +166,18 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
 
       if (!mounted) return;
       _positionSub = _player.positionStream.listen((pos) {
-        if (mounted) setState(() => _currentPosition = pos);
+        if (!mounted) return;
+        setState(() => _currentPosition = pos);
+        final section = widget.practiceSection;
+        if (_isPlaying &&
+            section != null &&
+            pos.inMilliseconds >= section.endMs) {
+          unawaited(_finishSession());
+        }
       });
 
       _playerStateSub = _player.playerStateStream.listen((state) {
-        if (state.processingState == ProcessingState.completed) {
+        if (_isPlaying && state.processingState == ProcessingState.completed) {
           _finishSession();
         }
       });
@@ -208,14 +225,14 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     return null;
   }
 
-  TrainingAttemptMetricSummary _buildAttemptMetricSummary() {
-    return _metricAccumulator.build().toTrainingAttemptMetricSummary();
-  }
-
   Future<void> _startSinging() async {
     if (_isPlaying || _isFinishing) return;
     _stopMicOnlyClock();
-    _currentPosition = Duration.zero;
+    _currentPosition =
+        Duration(milliseconds: widget.practiceSection?.startMs ?? 0);
+    _finishedDurationSec = null;
+    _finishedPositionMs = null;
+    _retryRequested = false;
     _pitchHistory.clear();
     setState(() {
       _isPlaying = true;
@@ -230,13 +247,21 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     _pitchGuidance.reset();
 
     try {
+      final section = widget.practiceSection;
+      if (section != null) {
+        if (!_hasInstrumentalAudio) {
+          throw StateError('Practice section requires backing audio');
+        }
+        await _player.seek(Duration(milliseconds: section.startMs));
+      }
       await _analyzer.start();
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _isPlaying = false;
-        _error =
-            'Microphone access is unavailable. Check permission and try again.';
+        _error = widget.practiceSection != null && !_hasInstrumentalAudio
+            ? 'The backing track is needed to retry this section.'
+            : 'Could not start practice. Check audio and microphone access.';
       });
       return;
     }
@@ -298,9 +323,17 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
         });
       }
 
+      final songPosition = _currentPosition.inMilliseconds;
+      final section = _hasInstrumentalAudio && targetHz != null
+          ? KaraokePracticeSection.at(
+              songPosition, widget.drill.durationSec * 1000)
+          : null;
       _metricAccumulator.addFrame(
         VocalMetricFrame(
           timestampMs: frame.timestampMs,
+          segmentTimestampMs: section == null ? null : songPosition,
+          evidenceSegmentId: section?.id,
+          evidenceSegmentLabel: section?.label,
           targetId: currentStage?.stageId,
           targetLabel: currentStage?.targetLabel,
           targetFrequencyHz: targetHz,
@@ -359,7 +392,14 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     _isFinishing = true;
 
     _microphoneWatchdog?.cancel();
-    final elapsedSec = _currentPosition.inSeconds;
+    final firstFinish = _finishedDurationSec == null;
+    final sectionStart = widget.practiceSection?.startMs ?? 0;
+    final position = _finishedPositionMs ??= widget.practiceSection == null
+        ? _currentPosition.inMilliseconds
+        : _currentPosition.inMilliseconds
+            .clamp(sectionStart, widget.practiceSection!.endMs);
+    final elapsedSec =
+        _finishedDurationSec ??= (position - sectionStart) ~/ 1000;
     _stopMicOnlyClock();
     setState(() {
       _isPlaying = false;
@@ -378,7 +418,47 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
             message:
                 'This take was shorter than 10 seconds. Start a new take when you feel ready.');
       }
-      final summary = _buildAttemptMetricSummary();
+      final metrics = _metricAccumulator.build();
+      final sections = (metrics.evidence['segments'] as List)
+          .whereType<Map<String, dynamic>>();
+      KaraokePracticeSection? focus;
+      double? focusScore;
+      for (final sample in sections) {
+        final start = sample['start_ms'];
+        if (start is! int) continue;
+        final candidate =
+            KaraokePracticeSection.at(start, widget.drill.durationSec * 1000);
+        final measured = candidate?.measuredScore(sample);
+        if (measured != null &&
+            candidate!.endMs <= position &&
+            (focusScore == null || measured < focusScore)) {
+          focus = candidate;
+          focusScore = measured;
+        }
+      }
+      if (!_hasInstrumentalAudio) {
+        focus = null;
+        focusScore = null;
+      }
+      if (firstFinish) {
+        final score = KaraokeTakeScore.fromMetrics(metrics);
+        _retryRequested =
+            await Navigator.of(context).push<bool>(MaterialPageRoute(
+                  builder: (resultContext) => KaraokeTakeResultPage(
+                    songTitle: widget.drill.title,
+                    score: score,
+                    practiceSection: focus,
+                    sectionScore: focusScore,
+                    previousSectionScore: widget.previousSectionScore,
+                    onRetry: focus == null
+                        ? null
+                        : () => Navigator.of(resultContext).pop(true),
+                  ),
+                )) ??
+                false;
+        if (!mounted) return;
+      }
+      final summary = metrics.toTrainingAttemptMetricSummary();
       final totalSec = elapsedSec.clamp(10, 600);
 
       final result = await _review.submit(
@@ -395,10 +475,29 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       );
       unawaited(widget.appState.refreshAIJobs().catchError((_) {}));
       if (!mounted) return;
+      if (_retryRequested && focus != null) {
+        final created = await widget.apiClient.createSession(
+          mode: 'karaoke',
+          exerciseType: widget.drill.drillId,
+        );
+        if (!mounted) return;
+        Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) => KaraokeSingingPage(
+            apiClient: widget.apiClient,
+            appState: widget.appState,
+            drill: widget.drill,
+            sessionId: created.sessionId,
+            practiceSection: focus,
+            previousSectionScore: focusScore,
+          ),
+        ));
+        return;
+      }
       Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (reviewContext) => result.feedback != null
-              ? FeedbackPage(result: result)
+              ? FeedbackPage(result: result, apiClient: widget.apiClient)
               : SessionFeedbackWaitPage(
+                  apiClient: widget.apiClient,
                   loadReview: () async {
                     final session = await widget.apiClient
                         .fetchSession(sessionId: widget.sessionId);
@@ -530,6 +629,9 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                                 _isPlaying ? _pitchGuidance.current : null))
                   ]),
               const SizedBox(height: 12),
+              if (widget.practiceSection case final section?)
+                Text('Section practice · ${section.label}',
+                    style: theme.textTheme.titleMedium),
               if (_contentNotices.isNotEmpty)
                 ExpansionTile(
                     title: const Text('Song availability'),

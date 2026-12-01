@@ -1,3 +1,4 @@
+import '../../../core/network/api_client.dart';
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -13,9 +14,11 @@ class SessionFeedbackWaitPage extends StatefulWidget {
       {super.key,
       required this.loadReview,
       required this.onOpenQueue,
+      this.apiClient,
       this.requestTimeout = const Duration(seconds: 12)});
   final Future<FinalizeResponse> Function() loadReview;
   final VoidCallback onOpenQueue;
+  final ApiClient? apiClient;
   final Duration requestTimeout;
   @override
   State<SessionFeedbackWaitPage> createState() =>
@@ -80,7 +83,9 @@ class _SessionFeedbackWaitPageState extends State<SessionFeedbackWaitPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_result != null) return FeedbackPage(result: _result!);
+    if (_result != null) {
+      return FeedbackPage(result: _result!, apiClient: widget.apiClient);
+    }
     return StudioScaffold(
       maxContentWidth: 720,
       appBar: AppBar(title: const Text('Song review')),

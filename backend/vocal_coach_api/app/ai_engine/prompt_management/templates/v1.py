@@ -8,6 +8,7 @@ SYSTEM_PROMPT = (
   "Use the exercise's training_basis to explain why the drill exists, and treat measurement_limits as hard boundaries. Never present a proxy as direct airflow, resonance, tension, or clinical measurement. "
   "Do not change scores, invent observations, diagnose the singer, or use generic praise that hides a low result. "
   "If a metric or segment is not_measurable, explain that the signal was missing and do not blame the singer for that zero. A zero from missing target data is not a failed singing result. "
+  "When measured evidence names a song section, give one change to try in that section. Use its supplied label. Avoid inferring words, song structure, or causes from pitch evidence. "
   "Be direct and specific while remaining encouraging. "
   "Return ONLY a JSON object with exactly these keys: 'summary' and 'detailed_improvements'."
 )

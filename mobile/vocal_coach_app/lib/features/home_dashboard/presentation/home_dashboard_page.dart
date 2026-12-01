@@ -18,6 +18,8 @@ import '../../ai_feedback_display/presentation/analysis_queue_page.dart';
 import '../../analytics_dashboard/presentation/analytics_dashboard_page.dart';
 import '../../history/presentation/practice_history_page.dart';
 import '../../vocal_training/presentation/practice_plan_page.dart';
+import '../../vocal_training/domain/vocal_coach_catalog.dart';
+import '../../vocal_training/presentation/exercise_briefing_page.dart';
 import '../../../shared/widgets/voice_studio.dart';
 
 class HomeDashboardPage extends StatefulWidget {
@@ -647,6 +649,66 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with RouteAware {
     }
   }
 
+  bool _openingRecommendation = false;
+
+  Future<void> _openRecommendation(
+      TrainingRecommendation recommendation) async {
+    if (_openingRecommendation) return;
+    _openingRecommendation = true;
+    try {
+      final catalog = await widget.apiClient.fetchTrainingCatalog();
+      if (!mounted) return;
+      for (final category in catalog.categories) {
+        if (category.categoryId != recommendation.categoryId) continue;
+        for (final exercise in category.exercises) {
+          if (exercise.exerciseId != recommendation.exerciseId) continue;
+          await Navigator.of(context).push(slideUpRoute(
+            builder: (_) => ExerciseBriefingPage(
+              categoryTitle: category.title,
+              exercise: VocalExercise.fromTrainingExercise(exercise),
+              apiClient: widget.apiClient,
+              appState: widget.appState,
+              recommendation: recommendation,
+            ),
+          ));
+          return;
+        }
+      }
+      _switchToTab(1);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Could not open this exercise. Try again.')),
+      );
+    } finally {
+      _openingRecommendation = false;
+    }
+  }
+
+  bool _buildingPlan = false;
+  Map<String, dynamic>? _coachPlan;
+  String? _coachPlanError;
+
+  Future<void> _generateCoachPlan() async {
+    setState(() {
+      _buildingPlan = true;
+      _coachPlanError = null;
+    });
+    try {
+      final plan = await widget.apiClient.generatePracticePlan();
+      if (mounted) setState(() => _coachPlan = plan);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _coachPlanError = error is ApiException
+            ? error.message
+            : 'Could not build your plan. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _buildingPlan = false);
+    }
+  }
+
   Widget _buildRecommendations(ThemeData theme) {
     if (_loadingRecommendations) {
       return const SizedBox.shrink();
@@ -663,13 +725,54 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with RouteAware {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Recommended for You', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _buildingPlan ? null : _generateCoachPlan,
+          icon: const Icon(Icons.auto_awesome_outlined),
+          label: Text(_buildingPlan
+              ? 'Building your plan…'
+              : 'Build a plan from recent takes'),
+        ),
+        if (_coachPlanError != null)
+          Semantics(liveRegion: true, child: Text(_coachPlanError!)),
+        if (_coachPlan case final plan?)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(plan['focus'] as String,
+                      style: theme.textTheme.titleMedium),
+                  for (final step in (plan['steps'] as List).whereType<Map>())
+                    for (final exercise in (plan['exercises'] as List)
+                        .whereType<Map>()
+                        .where((item) =>
+                            item['exercise_id'] == step['exercise_id']))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(exercise['exercise_name'] as String),
+                        subtitle: Text(step['instruction'] as String),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _openRecommendation(TrainingRecommendation(
+                          exerciseId: exercise['exercise_id'] as String,
+                          exerciseName: exercise['exercise_name'] as String,
+                          categoryId: exercise['category_id'] as String,
+                          reason: step['instruction'] as String,
+                          priority: 0,
+                        )),
+                      ),
+                ],
+              ),
+            ),
+          ),
         const SizedBox(height: 16),
         ...displayItems.map(
           (rec) => Card(
             margin: const EdgeInsets.only(bottom: 16),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => _switchToTab(1), // Switch to Training tab
+              onTap: () => _openRecommendation(rec),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(

@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import 'package:vocal_coach_app/core/audio/live_audio_analyzer.dart';
 import 'package:vocal_coach_app/features/vocal_training/presentation/warmup_note_explorer_page.dart';
 import 'package:vocal_coach_app/features/vocal_training/presentation/training_session_page.dart';
+import 'package:vocal_coach_app/features/karaoke_practice/domain/karaoke_practice_section.dart';
+import 'package:vocal_coach_app/features/karaoke_practice/domain/karaoke_take_score.dart';
+import 'package:vocal_coach_app/features/karaoke_practice/presentation/karaoke_take_result_page.dart';
 import 'package:vocal_coach_app/features/karaoke_practice/presentation/karaoke_singing_page.dart';
 import 'package:vocal_coach_app/features/ai_feedback_display/presentation/session_feedback_wait_page.dart';
 import 'package:vocal_coach_app/app/shell/main_shell_page.dart';
@@ -706,6 +709,18 @@ void main() {
         exerciseType: 'breath_support_ladder',
         sessionId: 'preview',
         exerciseInstructions: const ['Breathe gently and follow the guide.']),
+    'karaoke-result': () => KaraokeTakeResultPage(
+        songTitle: 'One Way',
+        practiceSection: KaraokePracticeSection.at(16000, 247000),
+        previousSectionScore: 66,
+        sectionScore: 81,
+        onRetry: () {},
+        score: KaraokeTakeScore.fromEvidence(
+          sampleCount: 100,
+          measuredTargetFrames: 94,
+          targetWindowFrames: 100,
+          coverageAdjustedPitch: 92,
+        )),
     'song-session': () => KaraokeSingingPage(
         apiClient: _PreviewApi(),
         appState: _PreviewState(),

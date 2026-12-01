@@ -166,32 +166,9 @@ class _VocalTrainingPageState extends State<VocalTrainingPage> {
       subtitle: category.subtitle,
       description: category.description,
       icon: _iconForCategory(category.categoryId),
-      exercises: category.exercises
-          .map(
-            (exercise) => VocalExercise(
-              id: exercise.exerciseId,
-              name: exercise.name,
-              description: exercise.description,
-              objective: exercise.objective,
-              whatYouDo: exercise.whatYouDo,
-              requiresMicrophone: exercise.requiresMicrophone,
-              exerciseMode: exercise.exerciseMode,
-              instructions: exercise.instructions,
-              aiFocus: exercise.aiFocus,
-              difficulty: _titleCase(exercise.defaultDifficulty),
-              focusMetrics: exercise.focusMetrics
-                  .map(
-                    (metric) => _displayMetricLabel(
-                      metric,
-                      exercise.exerciseMode,
-                    ),
-                  )
-                  .toList(),
-              recommendedOrder: exercise.recommendedOrder,
-            ),
-          )
-          .toList()
-        ..sort((a, b) => a.recommendedOrder.compareTo(b.recommendedOrder)),
+      exercises:
+          category.exercises.map(VocalExercise.fromTrainingExercise).toList()
+            ..sort((a, b) => a.recommendedOrder.compareTo(b.recommendedOrder)),
     );
   }
 
@@ -416,44 +393,6 @@ class _VocalTrainingPageState extends State<VocalTrainingPage> {
       default:
         return Icons.music_note_rounded;
     }
-  }
-
-  String _titleCase(String value) {
-    if (value.isEmpty) {
-      return value;
-    }
-    return value[0].toUpperCase() + value.substring(1).toLowerCase();
-  }
-
-  String _displayMetricLabel(String value, String exerciseMode) {
-    final normalized = value.replaceAll('_', ' ').trim().toLowerCase();
-    if (exerciseMode == 'breathing_timer') {
-      switch (normalized) {
-        case 'phase completion rate':
-        case 'phase completion':
-          return 'Phase completion';
-        case 'pace adherence':
-          return 'Pace adherence';
-        case 'breath control':
-          return 'Breath control';
-        case 'cycle consistency':
-          return 'Cycle consistency';
-        case 'completion rate':
-          return 'Completion rate';
-        case 'interruptions':
-        case 'interruption count':
-          return 'Interruptions';
-        case 'timing accuracy':
-          return 'Pace adherence';
-        case 'pitch stability':
-          return 'Breath steadiness';
-        case 'note transition smoothness':
-          return 'Phase transitions';
-        default:
-          return _titleCase(normalized);
-      }
-    }
-    return _titleCase(normalized);
   }
 }
 

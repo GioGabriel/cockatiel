@@ -1193,6 +1193,7 @@ class _TrainingSessionPageState extends State<TrainingSessionPage>
     Navigator.of(context).pushReplacement(
       resultRevealRoute(
         builder: (_) => FeedbackPage(
+          apiClient: widget.apiClient,
           result: FinalizeResponse(
             sessionId: widget.sessionId,
             status: status,

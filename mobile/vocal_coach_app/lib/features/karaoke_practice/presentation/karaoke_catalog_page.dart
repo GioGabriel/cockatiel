@@ -116,7 +116,7 @@ class _KaraokeCatalogPageState extends State<KaraokeCatalogPage> {
     final theme = Theme.of(context);
 
     return StudioScaffold(
-      appBar: AppBar(title: const Text('Song Practice')),
+      appBar: AppBar(title: const Text('Karaoke')),
       body: _buildBody(theme),
     );
   }
@@ -359,7 +359,7 @@ class _KaraokeCatalogPageState extends State<KaraokeCatalogPage> {
 
     return Semantics(
         button: true,
-        label: 'Practice $formattedTitle by ${drill.artistName}',
+        label: 'Karaoke: $formattedTitle by ${drill.artistName}',
         child: Material(
             color: theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(20),
@@ -389,6 +389,9 @@ class _KaraokeCatalogPageState extends State<KaraokeCatalogPage> {
                                       child: Text(formattedTitle,
                                           style: theme.textTheme.titleMedium))),
                               const SizedBox(height: 5),
+                              if (drill.instrumentalUrl.trim().isEmpty)
+                                Text('Backing track unavailable',
+                                    style: theme.textTheme.bodySmall),
                               Text(drill.artistName,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                       color:

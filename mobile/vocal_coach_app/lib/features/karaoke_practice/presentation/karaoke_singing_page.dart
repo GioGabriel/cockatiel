@@ -1,3 +1,4 @@
+import '../../../shared/utils/voice_input_level.dart';
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -22,6 +23,7 @@ import '../domain/song_content_parser.dart';
 import '../domain/live_coaching.dart';
 import '../domain/karaoke_take_score.dart';
 import '../domain/karaoke_practice_section.dart';
+import '../domain/full_song_playback.dart';
 import '../domain/song_practice_review.dart';
 import '../../ai_feedback_display/presentation/feedback_page.dart';
 import '../../ai_feedback_display/presentation/session_feedback_wait_page.dart';
@@ -40,8 +42,7 @@ class KaraokeSingingPage extends StatefulWidget {
     required this.sessionId,
     this.contentClient,
     this.analyzerFactory,
-    this.practiceSection,
-    this.previousSectionScore,
+    this.playerFactory,
   });
 
   final ApiClient apiClient;
@@ -50,15 +51,14 @@ class KaraokeSingingPage extends StatefulWidget {
   final String sessionId;
   final KaraokeContentClient? contentClient;
   final LiveAudioAnalyzer Function()? analyzerFactory;
-  final KaraokePracticeSection? practiceSection;
-  final double? previousSectionScore;
+  final AudioPlayer Function()? playerFactory;
 
   @override
   State<KaraokeSingingPage> createState() => _KaraokeSingingPageState();
 }
 
 class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
-  final AudioPlayer _player = AudioPlayer();
+  late final AudioPlayer _player;
   late final LiveAudioAnalyzer _analyzer;
   late final VocalMetricAccumulator _metricAccumulator;
   late final LivePitchGuidanceController _pitchGuidance;
@@ -67,17 +67,13 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   StreamSubscription<LiveAudioFrame>? _audioSub;
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<PlayerState>? _playerStateSub;
-  Timer? _micOnlyTimer;
   Timer? _microphoneWatchdog;
   bool _microphoneStalled = false;
-  final Stopwatch _micOnlyStopwatch = Stopwatch();
 
   bool _isLoading = true;
   bool _isPlaying = false;
   bool _isFinishing = false;
   int? _finishedDurationSec;
-  int? _finishedPositionMs;
-  bool _retryRequested = false;
   String? _reviewError;
   bool _requiresNewTake = false;
   final _review = SongPracticeReviewController();
@@ -100,6 +96,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   @override
   void initState() {
     super.initState();
+    _player = widget.playerFactory?.call() ?? AudioPlayer();
     _analyzer = widget.analyzerFactory?.call() ??
         LiveAudioAnalyzer(
           minFrequencyHz: defaultLivePitchMinFrequencyHz,
@@ -140,25 +137,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
         _stages = parseSongPitchMap(decoded);
       }
 
-      if (widget.drill.instrumentalUrl.isNotEmpty) {
-        try {
-          await _player
-              .setUrl(widget.drill.instrumentalUrl)
-              .timeout(const Duration(seconds: 12));
-          _hasInstrumentalAudio = true;
-        } catch (_) {
-          notices.add(
-              'Instrumental audio could not be loaded. Mic-only practice is available.');
-        }
-      } else {
-        notices.add(
-            'Instrumental audio is unavailable. Mic-only practice is available.');
-      }
-
-      if (!_hasInstrumentalAudio && _stages.isEmpty) {
-        _stages = songMelodyStages(widget.drill.melodyReference,
-            tempoBpm: widget.drill.tempoBpm);
-      }
+      await _loadBackingTrack();
       if (_stages.isEmpty) {
         notices.add(
             'A pitch guide is unavailable for this song. Live microphone feedback is still active.');
@@ -168,12 +147,6 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       _positionSub = _player.positionStream.listen((pos) {
         if (!mounted) return;
         setState(() => _currentPosition = pos);
-        final section = widget.practiceSection;
-        if (_isPlaying &&
-            section != null &&
-            pos.inMilliseconds >= section.endMs) {
-          unawaited(_finishSession());
-        }
       });
 
       _playerStateSub = _player.playerStateStream.listen((state) {
@@ -197,23 +170,24 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     }
   }
 
-  void _startMicOnlyClock() {
-    _micOnlyTimer?.cancel();
-    _micOnlyStopwatch
-      ..reset()
-      ..start();
-    _micOnlyTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      if (!mounted || !_micOnlyStopwatch.isRunning) return;
-      setState(() {
-        _currentPosition = _micOnlyStopwatch.elapsed;
-      });
-    });
+  Future<void> _loadBackingTrack() async {
+    if (widget.drill.instrumentalUrl.trim().isEmpty) return;
+    try {
+      final duration = await _player
+          .setUrl(widget.drill.instrumentalUrl)
+          .timeout(const Duration(seconds: 12));
+      _hasInstrumentalAudio =
+          isFullSongBackingTrack(duration, widget.drill.durationSec);
+    } on Exception {
+      _hasInstrumentalAudio = false;
+    }
   }
 
-  void _stopMicOnlyClock() {
-    _micOnlyTimer?.cancel();
-    _micOnlyTimer = null;
-    _micOnlyStopwatch.stop();
+  Future<void> _retryBackingTrack() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    await _loadBackingTrack();
+    if (mounted) setState(() => _isLoading = false);
   }
 
   TrainingRuntimeStage? _currentStage(double elapsedSec) {
@@ -226,13 +200,9 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   }
 
   Future<void> _startSinging() async {
-    if (_isPlaying || _isFinishing) return;
-    _stopMicOnlyClock();
-    _currentPosition =
-        Duration(milliseconds: widget.practiceSection?.startMs ?? 0);
+    if (_isPlaying || _isFinishing || !_hasInstrumentalAudio) return;
+    _currentPosition = Duration.zero;
     _finishedDurationSec = null;
-    _finishedPositionMs = null;
-    _retryRequested = false;
     _pitchHistory.clear();
     setState(() {
       _isPlaying = true;
@@ -247,21 +217,13 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     _pitchGuidance.reset();
 
     try {
-      final section = widget.practiceSection;
-      if (section != null) {
-        if (!_hasInstrumentalAudio) {
-          throw StateError('Practice section requires backing audio');
-        }
-        await _player.seek(Duration(milliseconds: section.startMs));
-      }
+      await _player.seek(Duration.zero);
       await _analyzer.start();
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _isPlaying = false;
-        _error = widget.practiceSection != null && !_hasInstrumentalAudio
-            ? 'The backing track is needed to retry this section.'
-            : 'Could not start practice. Check audio and microphone access.';
+        _error = 'Could not start karaoke. Check audio and microphone access.';
       });
       return;
     }
@@ -347,25 +309,18 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       _markMicrophoneStalled();
     }, onDone: _markMicrophoneStalled);
 
-    if (!_hasInstrumentalAudio) {
-      _startMicOnlyClock();
-    }
-
-    if (_hasInstrumentalAudio) {
-      try {
-        await _player.play();
-      } catch (_) {
-        if (mounted) {
-          setState(() {
-            _hasInstrumentalAudio = false;
-            _contentNotices = [
-              ..._contentNotices,
-              'Instrumental audio stopped unexpectedly. Mic-only practice is still active.',
-            ];
-          });
-          _startMicOnlyClock();
-        }
-      }
+    try {
+      await _player.play();
+    } catch (_) {
+      _microphoneWatchdog?.cancel();
+      await _audioSub?.cancel();
+      _audioSub = null;
+      await _analyzer.stop();
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = false;
+        _hasInstrumentalAudio = false;
+      });
     }
   }
 
@@ -393,14 +348,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
 
     _microphoneWatchdog?.cancel();
     final firstFinish = _finishedDurationSec == null;
-    final sectionStart = widget.practiceSection?.startMs ?? 0;
-    final position = _finishedPositionMs ??= widget.practiceSection == null
-        ? _currentPosition.inMilliseconds
-        : _currentPosition.inMilliseconds
-            .clamp(sectionStart, widget.practiceSection!.endMs);
-    final elapsedSec =
-        _finishedDurationSec ??= (position - sectionStart) ~/ 1000;
-    _stopMicOnlyClock();
+    final elapsedSec = _finishedDurationSec ??= _currentPosition.inSeconds;
     setState(() {
       _isPlaying = false;
       _isLoading = true;
@@ -419,43 +367,14 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                 'This take was shorter than 10 seconds. Start a new take when you feel ready.');
       }
       final metrics = _metricAccumulator.build();
-      final sections = (metrics.evidence['segments'] as List)
-          .whereType<Map<String, dynamic>>();
-      KaraokePracticeSection? focus;
-      double? focusScore;
-      for (final sample in sections) {
-        final start = sample['start_ms'];
-        if (start is! int) continue;
-        final candidate =
-            KaraokePracticeSection.at(start, widget.drill.durationSec * 1000);
-        final measured = candidate?.measuredScore(sample);
-        if (measured != null &&
-            candidate!.endMs <= position &&
-            (focusScore == null || measured < focusScore)) {
-          focus = candidate;
-          focusScore = measured;
-        }
-      }
-      if (!_hasInstrumentalAudio) {
-        focus = null;
-        focusScore = null;
-      }
       if (firstFinish) {
         final score = KaraokeTakeScore.fromMetrics(metrics);
-        _retryRequested =
-            await Navigator.of(context).push<bool>(MaterialPageRoute(
-                  builder: (resultContext) => KaraokeTakeResultPage(
-                    songTitle: widget.drill.title,
-                    score: score,
-                    practiceSection: focus,
-                    sectionScore: focusScore,
-                    previousSectionScore: widget.previousSectionScore,
-                    onRetry: focus == null
-                        ? null
-                        : () => Navigator.of(resultContext).pop(true),
-                  ),
-                )) ??
-                false;
+        await Navigator.of(context).push<void>(MaterialPageRoute(
+          builder: (_) => KaraokeTakeResultPage(
+            songTitle: widget.drill.title,
+            score: score,
+          ),
+        ));
         if (!mounted) return;
       }
       final summary = metrics.toTrainingAttemptMetricSummary();
@@ -475,24 +394,6 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       );
       unawaited(widget.appState.refreshAIJobs().catchError((_) {}));
       if (!mounted) return;
-      if (_retryRequested && focus != null) {
-        final created = await widget.apiClient.createSession(
-          mode: 'karaoke',
-          exerciseType: widget.drill.drillId,
-        );
-        if (!mounted) return;
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => KaraokeSingingPage(
-            apiClient: widget.apiClient,
-            appState: widget.appState,
-            drill: widget.drill,
-            sessionId: created.sessionId,
-            practiceSection: focus,
-            previousSectionScore: focusScore,
-          ),
-        ));
-        return;
-      }
       Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (reviewContext) => result.feedback != null
               ? FeedbackPage(result: result, apiClient: widget.apiClient)
@@ -530,7 +431,6 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   @override
   void dispose() {
     _microphoneWatchdog?.cancel();
-    _stopMicOnlyClock();
     _player.dispose();
     _analyzer.dispose();
     _audioSub?.cancel();
@@ -629,9 +529,6 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                                 _isPlaying ? _pitchGuidance.current : null))
                   ]),
               const SizedBox(height: 12),
-              if (widget.practiceSection case final section?)
-                Text('Section practice · ${section.label}',
-                    style: theme.textTheme.titleMedium),
               if (_contentNotices.isNotEmpty)
                 ExpansionTile(
                     title: const Text('Song availability'),
@@ -788,7 +685,8 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
             if (secondsUntilEntry != null && secondsUntilEntry <= 5)
               Text('Next pitch target in ${secondsUntilEntry}s',
                   style: theme.textTheme.bodySmall),
-            Text('Microphone input', style: theme.textTheme.labelSmall),
+            Text('Microphone input · ${voiceInputLevelLabel(_liveAmplitude)}',
+                style: theme.textTheme.labelSmall),
             const SizedBox(height: 4),
             LinearProgressIndicator(
                 value: _liveAmplitude,
@@ -800,15 +698,29 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   }
 
   Widget _buildStartControls() {
-    final theme = Theme.of(context);
-    return FilledButton.icon(
-      onPressed: _startSinging,
-      icon: const Icon(Icons.mic_rounded),
-      label: Text(
-          _hasInstrumentalAudio ? 'Start singing' : 'Start mic practice',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.labelLarge
-              ?.copyWith(color: theme.colorScheme.onPrimary)),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!_hasInstrumentalAudio) ...[
+          Text(
+            widget.drill.instrumentalUrl.trim().isEmpty
+                ? 'This song has no backing track. Choose another song for karaoke.'
+                : 'The full backing track could not load. Try again or choose another song.',
+            textAlign: TextAlign.center,
+          ),
+          if (widget.drill.instrumentalUrl.trim().isNotEmpty)
+            TextButton(
+              onPressed: _retryBackingTrack,
+              child: const Text('Try loading backing track'),
+            ),
+        ],
+        FilledButton.icon(
+          onPressed: _hasInstrumentalAudio ? _startSinging : null,
+          icon: const Icon(Icons.mic_rounded),
+          label: const Text('Start karaoke'),
+        ),
+      ],
     );
   }
 

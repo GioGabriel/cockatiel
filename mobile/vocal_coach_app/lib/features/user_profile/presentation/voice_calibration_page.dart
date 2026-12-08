@@ -1,3 +1,4 @@
+import '../../../shared/utils/voice_input_level.dart';
 import 'package:vocal_coach_app/shared/widgets/entry_identity.dart';
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 import 'dart:async';
@@ -301,6 +302,8 @@ class _VoiceCalibrationPageState extends State<VoiceCalibrationPage>
             ),
           ),
           const SizedBox(height: 32),
+          Text('Microphone input · ${voiceInputLevelLabel(_currentAmplitude)}'),
+          const SizedBox(height: 8),
           if (_hasVoiceDetected)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -387,7 +390,7 @@ class _VoiceCalibrationPageState extends State<VoiceCalibrationPage>
           ),
           const SizedBox(height: 24),
           Text(
-            'Estimated starting range',
+            'Estimated voice type',
             style: theme.textTheme.bodyLarge?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -402,7 +405,7 @@ class _VoiceCalibrationPageState extends State<VoiceCalibrationPage>
           ),
           const SizedBox(height: 12),
           Text(
-            '${result.label} estimate · ${result.rangeDescription}',
+            'Suggested practice range: ${result.rangeDescription}',
             style: theme.textTheme.bodyLarge,
           ),
           const SizedBox(height: 8),

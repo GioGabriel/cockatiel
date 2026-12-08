@@ -2,25 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/studio_scaffold.dart';
 import '../domain/karaoke_take_score.dart';
-import '../domain/karaoke_practice_section.dart';
 
 class KaraokeTakeResultPage extends StatelessWidget {
   const KaraokeTakeResultPage({
     super.key,
     required this.songTitle,
     required this.score,
-    this.practiceSection,
-    this.sectionScore,
-    this.previousSectionScore,
-    this.onRetry,
   });
 
   final String songTitle;
   final KaraokeTakeScore score;
-  final KaraokePracticeSection? practiceSection;
-  final double? sectionScore;
-  final double? previousSectionScore;
-  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -92,37 +83,6 @@ class KaraokeTakeResultPage extends StatelessWidget {
             ],
             const SizedBox(height: 20),
             Text(guidance, style: theme.textTheme.bodyLarge),
-            if (practiceSection case final section?) ...[
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Practice ${section.label}',
-                          style: theme.textTheme.titleMedium),
-                      if (previousSectionScore != null && sectionScore != null)
-                        Text(
-                            'Pitch match: ${previousSectionScore!.round()} → ${sectionScore!.round()} out of 100')
-                      else
-                        const Text(
-                            'Repeat this section and follow the pitch guide.'),
-                      if (onRetry != null)
-                        TextButton.icon(
-                          onPressed: onRetry,
-                          icon: const Icon(Icons.replay_rounded),
-                          label: const Text('Retry this section'),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ] else if (previousSectionScore != null) ...[
-              const SizedBox(height: 16),
-              const Text(
-                  'Sing through the full section with clear microphone input to compare takes.'),
-            ],
             if (wide) ...[
               const SizedBox(height: 24),
               action,

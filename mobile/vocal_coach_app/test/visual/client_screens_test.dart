@@ -1,8 +1,8 @@
+import 'package:just_audio/just_audio.dart';
 import 'dart:math' as math;
 import 'package:vocal_coach_app/core/audio/live_audio_analyzer.dart';
 import 'package:vocal_coach_app/features/vocal_training/presentation/warmup_note_explorer_page.dart';
 import 'package:vocal_coach_app/features/vocal_training/presentation/training_session_page.dart';
-import 'package:vocal_coach_app/features/karaoke_practice/domain/karaoke_practice_section.dart';
 import 'package:vocal_coach_app/features/karaoke_practice/domain/karaoke_take_score.dart';
 import 'package:vocal_coach_app/features/karaoke_practice/presentation/karaoke_take_result_page.dart';
 import 'package:vocal_coach_app/features/karaoke_practice/presentation/karaoke_singing_page.dart';
@@ -279,6 +279,43 @@ class _PreviewAnalyzer extends LiveAudioAnalyzer {
   Future<void> dispose() => _frames.close();
 }
 
+class _PreviewBackingPlayer implements AudioPlayer {
+  final positions = StreamController<Duration>.broadcast();
+  final states = StreamController<PlayerState>.broadcast();
+  Duration? seekPosition;
+
+  @override
+  Stream<Duration> get positionStream => positions.stream;
+  @override
+  Stream<PlayerState> get playerStateStream => states.stream;
+  @override
+  Future<Duration?> setUrl(
+    String url, {
+    Map<String, String>? headers,
+    Duration? initialPosition,
+    bool preload = true,
+    dynamic tag,
+  }) async =>
+      const Duration(seconds: 120);
+  @override
+  Future<void> seek(Duration? position, {int? index}) async {
+    seekPosition = position;
+  }
+
+  @override
+  Future<void> play() async {}
+  @override
+  Future<void> stop() async {}
+  @override
+  Future<void> dispose() async {
+    await positions.close();
+    await states.close();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _PreviewSongContent extends KaraokeContentClient {
   @override
   Future<SongLyrics?> fetchLyrics(
@@ -338,7 +375,57 @@ AnalyticsTrends _trend(String range, {bool populated = false}) =>
             : []);
 
 void main() {
-  late _PreviewAnalyzer songAnalyzer;
+  testWidgets(
+      'karaoke plays past drill boundaries and ends at backing completion',
+      (tester) async {
+    final audio = _PreviewBackingPlayer();
+    final analyzer = _PreviewAnalyzer();
+    final original = KaraokeCatalog.fromJson(_fixture('audit_song_catalog'))
+        .categories
+        .first
+        .drills
+        .first;
+    await tester.pumpWidget(MaterialApp(
+        home: KaraokeSingingPage(
+      apiClient: _PreviewApi(),
+      appState: _PreviewState(),
+      sessionId: 'preview',
+      drill: KaraokeDrill.fromJson({
+        ...original.toJson(),
+        'duration_sec': 120,
+        'instrumental_url': 'https://example.com/backing.mp3',
+      }),
+      contentClient: _PreviewSongContent(),
+      analyzerFactory: () => analyzer,
+      playerFactory: () => audio,
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start karaoke'));
+    await tester.pumpAndSettle();
+    expect(audio.seekPosition, Duration.zero);
+    analyzer.sing(261.63);
+    audio.positions.add(const Duration(seconds: 65));
+    await tester.pumpAndSettle();
+    expect(find.text('Finish'), findsOneWidget);
+    expect(find.byType(KaraokeTakeResultPage), findsNothing);
+    audio.positions.add(const Duration(seconds: 120));
+    await tester.pump();
+    audio.states.add(PlayerState(false, ProcessingState.completed));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.byType(KaraokeTakeResultPage), findsOneWidget,
+        reason: tester
+            .widgetList<Text>(find.byType(Text))
+            .map((text) => text.data)
+            .join(" | "));
+    expect(find.text('Retry this section'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -711,10 +798,6 @@ void main() {
         exerciseInstructions: const ['Breathe gently and follow the guide.']),
     'karaoke-result': () => KaraokeTakeResultPage(
         songTitle: 'One Way',
-        practiceSection: KaraokePracticeSection.at(16000, 247000),
-        previousSectionScore: 66,
-        sectionScore: 81,
-        onRetry: () {},
         score: KaraokeTakeScore.fromEvidence(
           sampleCount: 100,
           measuredTargetFrames: 94,
@@ -731,7 +814,7 @@ void main() {
             .drills
             .first,
         contentClient: _PreviewSongContent(),
-        analyzerFactory: () => songAnalyzer = _PreviewAnalyzer()),
+        analyzerFactory: _PreviewAnalyzer.new),
     'review-wait': () => SessionFeedbackWaitPage(
         loadReview: () async =>
             FinalizeResponse(sessionId: 'preview', status: 'processing'),
@@ -995,45 +1078,14 @@ void main() {
         }
         if (screen.key == 'song-session') {
           expect(find.text('Cockatiel Practice Library'), findsOneWidget);
-          if (height >= 568) {
-            expect(find.text('Pitch guide (optional)'), findsOneWidget);
-          }
-          final start = find.text('Start mic practice');
-          expect(start.hitTestable(), findsOneWidget);
-          await tester.tap(start);
-          await tester.pump();
-          final footer = find.byKey(const Key('karaoke-live-footer'));
-          expect(footer.hitTestable(), findsOneWidget);
-          expect(
-              find
-                  .descendant(of: footer, matching: find.text('Finish'))
-                  .hitTestable(),
-              findsOneWidget);
-          expect(find.text('Listening for your voice...'), findsWidgets);
-          songAnalyzer.sing(246.94);
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 16));
-          expect(
-              find.descendant(
-                  of: footer, matching: find.text('A little higher')),
-              findsOneWidget);
-          songAnalyzer.sing(523.25);
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 16));
-          expect(
-              find.descendant(
-                  of: footer, matching: find.text('A little lower')),
-              findsOneWidget,
-              reason: tester
-                  .widgetList<Text>(
-                      find.descendant(of: footer, matching: find.byType(Text)))
-                  .map((text) => text.data)
-                  .join(', '));
-          await tester.pump(const Duration(seconds: 3));
-          await tester.pump();
-          expect(
-              find.descendant(
-                  of: footer, matching: find.text('Microphone input stopped')),
+          expect(find.text('Start mic practice'), findsNothing);
+          final start = find.ancestor(
+            of: find.text('Start karaoke'),
+            matching:
+                find.byWidgetPredicate((widget) => widget is FilledButton),
+          );
+          expect(tester.widget<FilledButton>(start).onPressed, isNull);
+          expect(find.textContaining('This song has no backing track'),
               findsOneWidget);
         }
         expect(tester.takeException(), isNull);

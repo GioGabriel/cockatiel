@@ -80,6 +80,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   String? _error;
   List<String> _contentNotices = const [];
   bool _hasInstrumentalAudio = false;
+  Duration? _backingDuration;
 
   List<LyricLine> _lyrics = [];
   String? _plainLyrics;
@@ -151,7 +152,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
 
       _playerStateSub = _player.playerStateStream.listen((state) {
         if (_isPlaying && state.processingState == ProcessingState.completed) {
-          _finishSession();
+          unawaited(_finishSession(completed: true));
         }
       });
 
@@ -178,6 +179,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
           .timeout(const Duration(seconds: 12));
       _hasInstrumentalAudio =
           isFullSongBackingTrack(duration, widget.drill.durationSec);
+      _backingDuration = _hasInstrumentalAudio ? duration : null;
     } on Exception {
       _hasInstrumentalAudio = false;
     }
@@ -342,56 +344,70 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     });
   }
 
-  Future<void> _finishSession() async {
+  Future<void> _finishSession({bool completed = false}) async {
     if (_isFinishing) return;
     _isFinishing = true;
 
     _microphoneWatchdog?.cancel();
     final firstFinish = _finishedDurationSec == null;
-    final elapsedSec = _finishedDurationSec ??= _currentPosition.inSeconds;
+    final elapsedSec = _finishedDurationSec ??=
+        (completed ? _backingDuration ?? _currentPosition : _currentPosition)
+            .inSeconds;
     setState(() {
       _isPlaying = false;
       _isLoading = true;
     });
     try {
-      await _player.stop();
-      await _audioSub?.cancel();
-      _audioSub = null;
-      await _analyzer.stop();
-      if (!mounted) return;
-      if (elapsedSec < 10) {
-        throw const ApiException(
-            statusCode: 422,
-            code: 'TAKE_TOO_SHORT',
-            message:
-                'This take was shorter than 10 seconds. Start a new take when you feel ready.');
+      // A platform stop error must not discard pitch data already captured.
+      try {
+        await _player.stop();
+      } catch (_) {}
+      try {
+        await _audioSub?.cancel();
+      } finally {
+        _audioSub = null;
+        try {
+          await _analyzer.stop();
+        } catch (_) {}
       }
+      if (!mounted) return;
       final metrics = _metricAccumulator.build();
+      final summary = metrics.toTrainingAttemptMetricSummary();
+      final Future<FinalizeResponse>? review = elapsedSec < 10
+          ? null
+          : _review.submit(
+              saveAttempt: () async {
+                await widget.apiClient.saveTrainingAttempt(
+                    sessionId: widget.sessionId,
+                    attemptIndex: 1,
+                    difficulty: widget.drill.difficulty,
+                    durationSec: elapsedSec.clamp(10, 600),
+                    metricSummary: summary);
+              },
+              finalize: () =>
+                  widget.apiClient.finalizeSession(sessionId: widget.sessionId),
+            );
       if (firstFinish) {
-        final score = KaraokeTakeScore.fromMetrics(metrics);
+        // Subscribe before the route builds so a fast save failure is handled.
+        unawaited(review?.then<void>((_) {}, onError: (Object _) {}));
         await Navigator.of(context).push<void>(MaterialPageRoute(
           builder: (_) => KaraokeTakeResultPage(
             songTitle: widget.drill.title,
-            score: score,
+            score: KaraokeTakeScore.fromMetrics(metrics),
+            review: review,
+            shortTake: elapsedSec < 10,
           ),
         ));
         if (!mounted) return;
       }
-      final summary = metrics.toTrainingAttemptMetricSummary();
-      final totalSec = elapsedSec.clamp(10, 600);
-
-      final result = await _review.submit(
-        saveAttempt: () async {
-          await widget.apiClient.saveTrainingAttempt(
-              sessionId: widget.sessionId,
-              attemptIndex: 1,
-              difficulty: widget.drill.difficulty,
-              durationSec: totalSec,
-              metricSummary: summary);
-        },
-        finalize: () =>
-            widget.apiClient.finalizeSession(sessionId: widget.sessionId),
-      );
+      if (review == null) {
+        setState(() {
+          _isLoading = false;
+          _isFinishing = false;
+        });
+        return;
+      }
+      final result = await review;
       unawaited(widget.appState.refreshAIJobs().catchError((_) {}));
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(

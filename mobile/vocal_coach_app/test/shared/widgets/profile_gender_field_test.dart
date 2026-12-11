@@ -14,7 +14,7 @@ void main() {
         ),
       ),
     ));
-    await tester.tap(find.text('Gender (optional)'));
+    await tester.tap(find.text('Sex (optional)'));
     await tester.pumpAndSettle();
     expect(find.text('Male'), findsOneWidget);
     expect(find.text('Female'), findsOneWidget);

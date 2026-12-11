@@ -14,7 +14,7 @@ class ProfileGenderField extends StatelessWidget {
         DropdownButtonFormField<ProfileGender>(
           initialValue: _choices.contains(value) ? value : null,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Gender (optional)'),
+          decoration: const InputDecoration(labelText: 'Sex (optional)'),
           items: _choices
               .map((gender) => DropdownMenuItem(
                   value: gender, child: Text(profileGenderLabel(gender))))
@@ -29,7 +29,7 @@ class ProfileGenderField extends StatelessWidget {
               ProfileGender.female =>
                 'Common starting options: alto, mezzo-soprano and soprano. Choose the range that feels comfortable.',
               _ =>
-                'All six voice ranges are available. Gender does not determine your singing range.',
+                'All six voice ranges are available. Sex does not determine your singing range.',
             },
             style: Theme.of(context).textTheme.bodySmall),
       ]);

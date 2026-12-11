@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/studio_scaffold.dart';
+import '../../../shared/models/session_models.dart';
 import '../domain/karaoke_take_score.dart';
 
 class KaraokeTakeResultPage extends StatelessWidget {
@@ -8,10 +9,14 @@ class KaraokeTakeResultPage extends StatelessWidget {
     super.key,
     required this.songTitle,
     required this.score,
+    this.review,
+    this.shortTake = false,
   });
 
   final String songTitle;
   final KaraokeTakeScore score;
+  final Future<FinalizeResponse>? review;
+  final bool shortTake;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +39,7 @@ class KaraokeTakeResultPage extends StatelessWidget {
       onPressed: () => Navigator.of(context).pop(),
       iconAlignment: IconAlignment.end,
       icon: const Icon(Icons.arrow_forward_rounded),
-      label: const Text('View coaching review'),
+      label: Text(shortTake ? 'Return to song' : 'View coaching review'),
     );
     final wide = MediaQuery.sizeOf(context).width >= 700;
 
@@ -83,6 +88,30 @@ class KaraokeTakeResultPage extends StatelessWidget {
             ],
             const SizedBox(height: 20),
             Text(guidance, style: theme.textTheme.bodyLarge),
+            if (shortTake) ...[
+              const SizedBox(height: 12),
+              const Text(
+                  'Sing for at least 10 seconds to save a coaching review.'),
+            ],
+            if (review != null) ...[
+              const SizedBox(height: 16),
+              Text('Coaching feedback', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 6),
+              FutureBuilder<FinalizeResponse>(
+                future: review,
+                builder: (context, snapshot) {
+                  final feedback = snapshot.data?.feedback;
+                  final message = feedback?.summary ??
+                      feedback?.improvements.firstOrNull ??
+                      (snapshot.hasError
+                          ? 'The review could not be saved. Open coaching review to retry.'
+                          : snapshot.connectionState == ConnectionState.done
+                              ? 'Your take is saved. Open coaching review for more details.'
+                              : 'Preparing your coaching review…');
+                  return Semantics(liveRegion: true, child: Text(message));
+                },
+              ),
+            ],
             if (wide) ...[
               const SizedBox(height: 24),
               action,

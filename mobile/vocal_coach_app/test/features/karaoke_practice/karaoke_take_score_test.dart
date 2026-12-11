@@ -1,3 +1,4 @@
+import 'package:vocal_coach_app/shared/models/session_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vocal_coach_app/core/scoring/vocal_metric_scorer.dart';
@@ -104,6 +105,35 @@ void main() {
     await tester.tap(find.text('View coaching review'));
     await tester.pumpAndSettle();
     expect(find.byType(KaraokeTakeResultPage), findsNothing);
+  });
+
+  testWidgets('coaching feedback appears without opening another screen',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: KaraokeTakeResultPage(
+      songTitle: 'One Way',
+      score: KaraokeTakeScore.fromEvidence(
+        sampleCount: 100,
+        measuredTargetFrames: 80,
+        targetWindowFrames: 100,
+        coverageAdjustedPitch: 70,
+      ),
+      review: Future.value(FinalizeResponse(
+        sessionId: 'test',
+        status: 'completed',
+        feedback: CoachingFeedback(
+          sessionId: 'test',
+          overallScore: 70,
+          strengths: [],
+          improvements: [],
+          nextExercises: [],
+          modelUsed: 'test',
+          summary: 'Hold the last note a little longer.',
+        ),
+      )),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.text('Hold the last note a little longer.'), findsOneWidget);
   });
 
   testWidgets('reduced motion shows the final rating immediately',

@@ -408,8 +408,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Finish'), findsOneWidget);
     expect(find.byType(KaraokeTakeResultPage), findsNothing);
-    audio.positions.add(const Duration(seconds: 120));
-    await tester.pump();
+
     audio.states.add(PlayerState(false, ProcessingState.completed));
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 20));

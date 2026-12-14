@@ -1,3 +1,4 @@
+import 'package:audio_session/audio_session.dart';
 import '../../../shared/utils/voice_input_level.dart';
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 import 'dart:async';
@@ -80,6 +81,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   String? _error;
   List<String> _contentNotices = const [];
   bool _hasInstrumentalAudio = false;
+  bool _reconnectingMic = false;
   Duration? _backingDuration;
 
   List<LyricLine> _lyrics = [];
@@ -116,10 +118,14 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     try {
       final notices = <String>[];
 
+      await _loadBackingTrack();
+      if (!mounted) return;
       final lyricContent = await _contentClient.fetchLyrics(
         title: widget.drill.title,
         artist: widget.drill.artistName,
-        durationSec: widget.drill.durationSec,
+        durationSec: _backingDuration == null
+            ? widget.drill.durationSec
+            : (_backingDuration!.inMilliseconds / 1000).round(),
       );
       if (!mounted) return;
       if (lyricContent?.syncedLyrics != null) {
@@ -127,8 +133,7 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       }
       _plainLyrics = lyricContent?.plainLyrics;
       if (_lyrics.isEmpty && _plainLyrics == null) {
-        notices.add(
-            'Synchronized lyrics are unavailable. You can still follow the pitch guide.');
+        notices.add('Lyrics are unavailable for this recording.');
       }
 
       if (widget.drill.pitchMapUrl.isNotEmpty) {
@@ -138,7 +143,6 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
         _stages = parseSongPitchMap(decoded);
       }
 
-      await _loadBackingTrack();
       if (_stages.isEmpty) {
         notices.add(
             'A pitch guide is unavailable for this song. Live microphone feedback is still active.');
@@ -220,6 +224,14 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
 
     try {
       await _player.seek(Duration.zero);
+      if (widget.analyzerFactory == null) {
+        final session = await AudioSession.instance;
+        await session.configure(const AudioSessionConfiguration(
+          avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+          avAudioSessionCategoryOptions:
+              AVAudioSessionCategoryOptions.defaultToSpeaker,
+        ));
+      }
       await _analyzer.start();
     } catch (_) {
       if (!mounted) return;
@@ -233,6 +245,24 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       await _analyzer.stop();
       return;
     }
+    _listenToMicrophone();
+
+    try {
+      await _player.play();
+    } catch (_) {
+      _microphoneWatchdog?.cancel();
+      await _audioSub?.cancel();
+      _audioSub = null;
+      await _analyzer.stop();
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = false;
+        _hasInstrumentalAudio = false;
+      });
+    }
+  }
+
+  void _listenToMicrophone() {
     _watchMicrophone();
     _audioSub = _analyzer.frames.listen((frame) {
       if (!mounted || !_isPlaying) return;
@@ -290,7 +320,9 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       final songPosition = _currentPosition.inMilliseconds;
       final section = _hasInstrumentalAudio && targetHz != null
           ? KaraokePracticeSection.at(
-              songPosition, widget.drill.durationSec * 1000)
+              songPosition,
+              (_backingDuration ?? Duration(seconds: widget.drill.durationSec))
+                  .inMilliseconds)
           : null;
       _metricAccumulator.addFrame(
         VocalMetricFrame(
@@ -310,19 +342,31 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
     }, onError: (Object error, StackTrace stack) {
       _markMicrophoneStalled();
     }, onDone: _markMicrophoneStalled);
+  }
 
+  Future<void> _reconnectMicrophone() async {
+    if (!_isPlaying || _reconnectingMic) return;
+    setState(() => _reconnectingMic = true);
+    _microphoneWatchdog?.cancel();
     try {
-      await _player.play();
-    } catch (_) {
-      _microphoneWatchdog?.cancel();
       await _audioSub?.cancel();
       _audioSub = null;
       await _analyzer.stop();
-      if (!mounted) return;
+      if (!mounted || !_isPlaying) return;
+      await _analyzer.start();
+      if (!mounted || !_isPlaying) {
+        await _analyzer.stop();
+        return;
+      }
+      _listenToMicrophone();
       setState(() {
-        _isPlaying = false;
-        _hasInstrumentalAudio = false;
+        _microphoneStalled = false;
+        _liveCoachCue = 'Listening for your voice…';
       });
+    } catch (_) {
+      _markMicrophoneStalled();
+    } finally {
+      if (mounted) setState(() => _reconnectingMic = false);
     }
   }
 
@@ -505,11 +549,12 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                   child: LyricScroller(
                       lyrics: _lyrics,
                       isPlaying: _isPlaying,
-                      songDuration: Duration(seconds: widget.drill.durationSec),
+                      songDuration: _backingDuration ??
+                          Duration(seconds: widget.drill.durationSec),
                       plainLyrics: _plainLyrics,
                       currentPosition: _currentPosition,
                       emptyMessage:
-                          'Synchronized lyrics are unavailable. Follow the pitch guide or practice by ear.')),
+                          'Lyrics are unavailable for this recording.')),
               if (_isPlaying) _buildLiveCoachCard(),
               ExpansionTile(
                   title: const Text('Pitch guide (optional)'),
@@ -743,9 +788,10 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
   Widget _buildLiveFooter() {
     final colors = Theme.of(context).colorScheme;
     final cue = _pitchGuidance.current.cue;
-    final text = _stages.isEmpty && cue == LivePitchCue.takeBreath
-        ? 'Follow the lyrics'
-        : _liveCoachCue;
+    final text =
+        _lyrics.isNotEmpty && _stages.isEmpty && cue == LivePitchCue.takeBreath
+            ? 'Follow the lyrics'
+            : _liveCoachCue;
     return Material(
       key: const Key('karaoke-live-footer'),
       color: colors.surfaceContainerHigh,
@@ -761,6 +807,12 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                   style: Theme.of(context).textTheme.titleSmall),
             ),
             const SizedBox(width: 8),
+            if (_microphoneStalled)
+              IconButton(
+                tooltip: 'Reconnect microphone',
+                onPressed: _reconnectingMic ? null : _reconnectMicrophone,
+                icon: const Icon(Icons.mic_off_rounded),
+              ),
             FilledButton.tonal(
               style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
               onPressed: _finishSession,
@@ -808,6 +860,8 @@ class KaraokeContentClient {
       if (decoded is! List) return null;
 
       SongLyrics? bestLyrics;
+      String? plainFallback;
+      var plainRank = 0;
       var bestMatchRank = 0;
       var bestDurationDifference = double.infinity;
       for (final item in decoded) {
@@ -820,6 +874,15 @@ class KaraokeContentClient {
             ? plainLyrics.trim()
             : null;
         if (synced == null && plain == null) continue;
+        final matchRank = _lrcLibMatchRank(
+          item,
+          requestedTitle: title,
+          requestedArtist: artist,
+        );
+        if (plain != null && matchRank > plainRank) {
+          plainFallback = plain;
+          plainRank = matchRank;
+        }
         final duration = item['duration'];
         if (duration is! num || !duration.isFinite || duration <= 0) continue;
         final durationDifference = (duration - durationSec).abs().toDouble();
@@ -827,24 +890,22 @@ class KaraokeContentClient {
         // rounding/encoder padding while rejecting shorter edits and versions.
         if (durationDifference > 2) continue;
 
-        final matchRank = _lrcLibMatchRank(
-          item,
-          requestedTitle: title,
-          requestedArtist: artist,
-        );
+        final sameMatch = matchRank > 0 && matchRank == bestMatchRank;
+        final hadSync = bestLyrics?.syncedLyrics != null;
         if (matchRank > bestMatchRank ||
-            (matchRank > 0 &&
-                matchRank == bestMatchRank &&
-                (durationDifference < bestDurationDifference ||
-                    (durationDifference == bestDurationDifference &&
-                        bestLyrics?.syncedLyrics == null &&
-                        synced != null)))) {
+            (sameMatch &&
+                ((synced != null && !hadSync) ||
+                    ((synced != null) == hadSync &&
+                        durationDifference < bestDurationDifference)))) {
           bestMatchRank = matchRank;
           bestDurationDifference = durationDifference;
           bestLyrics = SongLyrics(syncedLyrics: synced, plainLyrics: plain);
         }
       }
-      return bestLyrics;
+      return bestLyrics ??
+          (plainFallback == null
+              ? null
+              : SongLyrics(plainLyrics: plainFallback));
     } catch (_) {
       return null;
     }

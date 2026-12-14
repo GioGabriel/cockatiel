@@ -529,7 +529,9 @@ class _TrainingSessionPageState extends State<TrainingSessionPage>
         return;
       }
       final sessionKey = config?.key.toUpperCase();
-      final resolvedKey = _keyOptions.contains(sessionKey) ? sessionKey! : 'C';
+      final fallbackKey = widget.initialKey?.toUpperCase() ?? 'C';
+      final resolvedKey =
+          _keyOptions.contains(sessionKey) ? sessionKey! : fallbackKey;
       final requiresMicrophone = exerciseSpec?.requiresMicrophone ??
           (widget.exerciseType != 'breath_support_ladder' &&
               widget.exerciseType != 'long_phrase_breathing');
@@ -541,7 +543,8 @@ class _TrainingSessionPageState extends State<TrainingSessionPage>
             (config?.difficulty ?? widget.defaultDifficulty ?? 'beginner')
                 .toLowerCase();
         _selectedKey = resolvedKey;
-        _selectedOctave = (config?.octave ?? 4).clamp(2, 6);
+        _selectedOctave =
+            (config?.octave ?? widget.initialOctave ?? 3).clamp(2, 6);
         _attemptDurationSec =
             config?.durationSec ?? _durationForDifficulty(_selectedDifficulty);
         _maxAttempts = config?.maxAttempts ?? 3;
@@ -576,8 +579,8 @@ class _TrainingSessionPageState extends State<TrainingSessionPage>
         _runtimePlan = null;
         _selectedDifficulty =
             (widget.defaultDifficulty ?? 'beginner').toLowerCase();
-        _selectedKey = 'C';
-        _selectedOctave = 4;
+        _selectedKey = widget.initialKey ?? 'C';
+        _selectedOctave = widget.initialOctave ?? 3;
         _attemptDurationSec = _durationForDifficulty(_selectedDifficulty);
         _maxAttempts = 3;
         _status = requiresMicrophone

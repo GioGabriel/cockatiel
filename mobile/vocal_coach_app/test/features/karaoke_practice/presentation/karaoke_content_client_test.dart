@@ -6,6 +6,25 @@ import 'package:http/testing.dart';
 import 'package:vocal_coach_app/features/karaoke_practice/presentation/karaoke_singing_page.dart';
 
 void main() {
+  test('a differently timed recording can only supply plain lyrics', () async {
+    final client = KaraokeContentClient(
+        httpClient: MockClient((_) async => http.Response(
+            jsonEncode([
+              {
+                'trackName': 'Hosanna',
+                'artistName': 'Hillsong UNITED',
+                'duration': 330,
+                'syncedLyrics': '[00:05.00]Example',
+                'plainLyrics': 'Example',
+              }
+            ]),
+            200)));
+    final result = await client.fetchLyrics(
+        title: 'Hosanna', artist: 'Hillsong UNITED', durationSec: 392);
+    expect(result?.plainLyrics, 'Example');
+    expect(result?.syncedLyrics, isNull);
+  });
+
   test('retains untimed lyrics for the matching recording', () async {
     final client = KaraokeContentClient(httpClient: MockClient((_) async {
       return http.Response(

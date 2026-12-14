@@ -320,7 +320,9 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
       final songPosition = _currentPosition.inMilliseconds;
       final section = _hasInstrumentalAudio && targetHz != null
           ? KaraokePracticeSection.at(
-              songPosition, widget.drill.durationSec * 1000)
+              songPosition,
+              (_backingDuration ?? Duration(seconds: widget.drill.durationSec))
+                  .inMilliseconds)
           : null;
       _metricAccumulator.addFrame(
         VocalMetricFrame(
@@ -547,7 +549,8 @@ class _KaraokeSingingPageState extends State<KaraokeSingingPage> {
                   child: LyricScroller(
                       lyrics: _lyrics,
                       isPlaying: _isPlaying,
-                      songDuration: Duration(seconds: widget.drill.durationSec),
+                      songDuration: _backingDuration ??
+                          Duration(seconds: widget.drill.durationSec),
                       plainLyrics: _plainLyrics,
                       currentPosition: _currentPosition,
                       emptyMessage:

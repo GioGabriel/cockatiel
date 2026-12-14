@@ -169,6 +169,7 @@ class _KaraokePitchVisualizerState extends State<KaraokePitchVisualizer>
         : null;
 
     final guide = Semantics(
+      key: const Key('pitch-guide-semantics'),
       container: true,
       label: 'Pitch tuner. Target ${widget.targetLabel}. '
           '${widget.detectedNoteLabel == null ? 'No measurable note.' : 'Detected ${widget.detectedNoteLabel}.'} '

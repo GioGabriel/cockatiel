@@ -119,7 +119,8 @@ void main() {
 
     expect(find.text('On target'), findsOneWidget);
     expect(find.textContaining('Estimated fundamental pitch'), findsOneWidget);
-    final semantics = tester.getSemantics(find.byType(KaraokePitchVisualizer));
+    final semantics =
+        tester.getSemantics(find.byKey(const Key('pitch-guide-semantics')));
     expect(semantics.label, contains('Pitch tuner. Target Do. Detected C4.'));
     expect(semantics.label, contains('On target'));
     expect(tester.takeException(), isNull);

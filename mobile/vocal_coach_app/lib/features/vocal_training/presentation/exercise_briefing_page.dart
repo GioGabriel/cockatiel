@@ -1,3 +1,6 @@
+import 'package:just_audio/just_audio.dart';
+import '../../../core/audio/reference_pattern_wav.dart';
+import '../domain/comfortable_start.dart';
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 // ignore_for_file: unused_field, unused_element, unused_local_variable
 
@@ -53,18 +56,13 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
     'B',
   ];
 
-  static const _vocalRanges = {
-    'Soprano': {'key': 'C', 'octave': 5},
-    'Mezzo-Soprano': {'key': 'A', 'octave': 4},
-    'Alto': {'key': 'F', 'octave': 4},
-    'Tenor': {'key': 'C', 'octave': 4},
-    'Baritone': {'key': 'G', 'octave': 3},
-    'Bass': {'key': 'E', 'octave': 3},
-  };
+  static const _vocalRanges = comfortableStarts;
+  AudioPlayer? _demoPlayer;
+  bool _playingDemo = false;
 
   late String _selectedDifficulty;
   String _selectedKey = 'C';
-  int _selectedOctave = 4;
+  int _selectedOctave = 3;
   String _selectedRange = 'Tenor';
   String _selectedPace = 'standard';
   String _selectedPhraseMode = 'full';
@@ -89,8 +87,8 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
       for (final key in _vocalRanges.keys) {
         if (rangeStr == key.toLowerCase().replaceAll('-', '')) {
           _selectedRange = key;
-          _selectedKey = _vocalRanges[key]!['key'] as String;
-          _selectedOctave = _vocalRanges[key]!['octave'] as int;
+          _selectedKey = _vocalRanges[key]!.key;
+          _selectedOctave = _vocalRanges[key]!.octave;
           break;
         }
       }
@@ -102,6 +100,7 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
   @override
   void dispose() {
     _audioAnalyzer?.dispose();
+    _demoPlayer?.dispose();
     super.dispose();
   }
 
@@ -234,6 +233,37 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
     return 'Short · ${labels.join('–')}';
   }
 
+  List<double> get _demoNotes => (_selectedPattern?.stages ?? [])
+      .map((stage) => frequencyHzForPitchLabel(stage.targetLabel,
+          key: _selectedKey, octave: _selectedOctave))
+      .whereType<double>()
+      .where((hz) => hz.isFinite && hz > 0)
+      .take(16)
+      .toList();
+
+  Future<void> _playDemo() async {
+    final notes = _demoNotes;
+    if (_playingDemo || notes.isEmpty) return;
+    setState(() => _playingDemo = true);
+    try {
+      final player = _demoPlayer ??= AudioPlayer();
+      await player.setAudioSource(AudioSource.uri(Uri.dataFromBytes(
+        referencePatternWav(notes),
+        mimeType: 'audio/wav',
+      )));
+      await player.play();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Could not play the sample. Try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _playingDemo = false);
+    }
+  }
+
   Future<void> _loadExercisePreview() async {
     setState(() {
       _isLoadingPreview = true;
@@ -317,6 +347,7 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
     if (_isStarting) return;
 
     if (_requiresMicrophone) {
+      await _demoPlayer?.stop();
       final record = AudioRecorder();
       if (!await record.hasPermission()) {
         if (!mounted) return;
@@ -433,6 +464,17 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+                if (_demoNotes.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _playingDemo || _isStarting ? null : _playDemo,
+                    icon: const Icon(Icons.volume_up_outlined),
+                    label:
+                        Text(_playingDemo ? 'Listening…' : 'Listen to sample'),
+                  ),
+                  const Text(
+                      'Listen to the notes first, then sing the same pattern.'),
+                ],
                 if (_selectedPattern != null) ...[
                   const SizedBox(height: 14),
                   Container(
@@ -595,7 +637,7 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                       ChoiceChip(
                         label: Text('${option.$2} · ${option.$3}'),
                         selected: _selectedDifficulty == option.$1,
-                        onSelected: _isStarting
+                        onSelected: _isStarting || _playingDemo
                             ? null
                             : (selected) {
                                 if (selected) {
@@ -628,7 +670,7 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                     ChoiceChip(
                       label: const Text('Standard'),
                       selected: _selectedPace == 'standard',
-                      onSelected: _isStarting
+                      onSelected: _isStarting || _playingDemo
                           ? null
                           : (selected) {
                               if (selected) {
@@ -639,7 +681,7 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                     ChoiceChip(
                       label: const Text('Slower · more breath room'),
                       selected: _selectedPace == 'slow',
-                      onSelected: _isStarting
+                      onSelected: _isStarting || _playingDemo
                           ? null
                           : (selected) {
                               if (selected) {
@@ -668,7 +710,7 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                       ChoiceChip(
                         label: const Text('Full five-note foundation'),
                         selected: _selectedPhraseMode == 'full',
-                        onSelected: _isStarting
+                        onSelected: _isStarting || _playingDemo
                             ? null
                             : (selected) {
                                 if (selected) {
@@ -679,7 +721,7 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                       ChoiceChip(
                         label: Text(_shortPhraseLabel),
                         selected: _selectedPhraseMode == 'short',
-                        onSelected: _isStarting
+                        onSelected: _isStarting || _playingDemo
                             ? null
                             : (selected) {
                                 if (selected) {
@@ -699,6 +741,28 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                 ],
                 if (_requiresMicrophone) ...[
                   const SizedBox(height: 24),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text('Starting note: $_selectedKey$_selectedOctave'),
+                      IconButton(
+                        tooltip: 'Lower by one octave',
+                        onPressed:
+                            _isStarting || _playingDemo || _selectedOctave <= 2
+                                ? null
+                                : () => setState(() => _selectedOctave--),
+                        icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                      ),
+                      IconButton(
+                        tooltip: 'Raise by one octave',
+                        onPressed:
+                            _isStarting || _playingDemo || _selectedOctave >= 5
+                                ? null
+                                : () => setState(() => _selectedOctave++),
+                        icon: const Icon(Icons.keyboard_arrow_up_rounded),
+                      ),
+                    ],
+                  ),
                   Text('Vocal Range', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   SingleChildScrollView(
@@ -710,18 +774,15 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
                           child: ChoiceChip(
                             label: Text(range),
                             selected: _selectedRange == range,
-                            onSelected: _isStarting
+                            onSelected: _isStarting || _playingDemo
                                 ? null
                                 : (selected) {
                                     if (selected) {
                                       setState(() {
                                         _selectedRange = range;
-                                        _selectedKey =
-                                            _vocalRanges[range]!['key']
-                                                as String;
+                                        _selectedKey = _vocalRanges[range]!.key;
                                         _selectedOctave =
-                                            _vocalRanges[range]!['octave']
-                                                as int;
+                                            _vocalRanges[range]!.octave;
                                       });
                                     }
                                   },

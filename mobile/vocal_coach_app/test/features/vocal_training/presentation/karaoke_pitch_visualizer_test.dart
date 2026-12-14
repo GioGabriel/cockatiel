@@ -70,6 +70,16 @@ Widget _visualizer({
 }
 
 void main() {
+  testWidgets('opens and closes the live full screen guide', (tester) async {
+    await tester.pumpWidget(_visualizer(detectedFrequencyHz: 261.63));
+    await tester.tap(find.byTooltip('Expand pitch guide'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close full screen pitch guide'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close full screen pitch guide'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close full screen pitch guide'), findsNothing);
+  });
+
   testWidgets('shows tuner guidance and accessible pitch labels at large text',
       (tester) async {
     await tester.pumpWidget(

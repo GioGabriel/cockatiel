@@ -33,6 +33,26 @@ class _PracticeHistoryPageState extends State<PracticeHistoryPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<SessionDetailsResponse> _sessions = [];
+  Map<String, String> _songTitles = const {};
+
+  Future<void> _loadSongTitles() async {
+    try {
+      final catalog = await widget.apiClient.fetchKaraokeCatalog();
+      if (!mounted) return;
+      setState(() {
+        _songTitles = {
+          for (final category in catalog.categories)
+            for (final song in category.drills) song.drillId: song.title,
+        };
+      });
+    } catch (_) {
+      // Explicit karaoke modes remain available if the catalog is offline.
+    }
+  }
+
+  bool _isKaraoke(SessionDetailsResponse session) =>
+      session.mode == 'karaoke' ||
+      _songTitles.containsKey(session.exerciseType);
   bool _isLoading = true;
   String? _error;
   Timer? _refreshTimer;
@@ -48,6 +68,7 @@ class _PracticeHistoryPageState extends State<PracticeHistoryPage>
       }
     });
     _fetchHistory();
+    unawaited(_loadSongTitles());
     // Auto refresh periodically in case jobs are processing
     _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted && shouldRefreshPracticeHistory(_sessions)) {
@@ -114,9 +135,11 @@ class _PracticeHistoryPageState extends State<PracticeHistoryPage>
 
   List<SessionDetailsResponse> get _filteredSessions {
     if (_tabController.index == 1) {
-      return _sessions.where((s) => s.mode == 'training').toList();
+      return _sessions
+          .where((s) => s.mode == 'training' && !_isKaraoke(s))
+          .toList();
     } else if (_tabController.index == 2) {
-      return _sessions.where((s) => s.mode == 'karaoke').toList();
+      return _sessions.where(_isKaraoke).toList();
     }
     return _sessions;
   }
@@ -243,6 +266,8 @@ class _PracticeHistoryPageState extends State<PracticeHistoryPage>
           final session = filtered[index];
           return _SessionLogCard(
             session: session,
+            isKaraoke: _isKaraoke(session),
+            songTitle: _songTitles[session.exerciseType],
             apiClient: widget.apiClient,
             appState: widget.appState,
             onChanged: () => _fetchHistory(silent: true, forceRefresh: true),
@@ -256,11 +281,15 @@ class _PracticeHistoryPageState extends State<PracticeHistoryPage>
 class _SessionLogCard extends StatefulWidget {
   const _SessionLogCard({
     required this.session,
+    required this.isKaraoke,
+    this.songTitle,
     required this.apiClient,
     required this.appState,
     required this.onChanged,
   });
 
+  final bool isKaraoke;
+  final String? songTitle;
   final SessionDetailsResponse session;
   final ApiClient apiClient;
   final AppState appState;
@@ -371,12 +400,15 @@ class _SessionLogCardState extends State<_SessionLogCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isKaraoke = widget.session.mode == 'karaoke';
+    final isKaraoke = widget.isKaraoke;
     final tokens = theme.appTokens;
 
     final modeColor = isKaraoke ? colorScheme.tertiary : colorScheme.primary;
     final modeLabel = isKaraoke ? 'Karaoke' : 'Vocal Coach';
-    final title = _formatExerciseTitle(widget.session.exerciseType);
+    final title = widget.songTitle ??
+        (isKaraoke && widget.session.exerciseType.isEmpty
+            ? 'Karaoke song'
+            : _formatExerciseTitle(widget.session.exerciseType));
     final dateStr =
         _formatDate(widget.session.completedAt ?? widget.session.createdAt);
     final attemptsCount = widget.session.attempts?.length ?? 0;

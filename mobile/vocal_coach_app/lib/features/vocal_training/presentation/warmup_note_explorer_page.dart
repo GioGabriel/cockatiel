@@ -1,7 +1,6 @@
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 import 'dart:async';
-import 'dart:math' as math;
-import 'dart:typed_data';
+import '../../../core/audio/reference_pattern_wav.dart';
 
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
@@ -325,7 +324,7 @@ class _WarmupNoteExplorerPageState extends State<WarmupNoteExplorerPage> {
       await _referencePlayer.setAudioSource(
         AudioSource.uri(
           Uri.dataFromBytes(
-            _sineWaveWav(_selectedTarget.frequencyHz),
+            referencePatternWav([_selectedTarget.frequencyHz]),
             mimeType: 'audio/wav',
           ),
         ),
@@ -874,51 +873,6 @@ class _InfoBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-Uint8List _sineWaveWav(double frequencyHz) {
-  const sampleRate = 44100;
-  const durationSec = 1.0;
-  const amplitude = 0.18;
-  final sampleCount = (sampleRate * durationSec).round();
-  final bytes = Uint8List(44 + sampleCount * 2);
-  final view = ByteData.sublistView(bytes);
-
-  void writeAscii(int offset, String value) {
-    for (var index = 0; index < value.length; index++) {
-      bytes[offset + index] = value.codeUnitAt(index);
-    }
-  }
-
-  writeAscii(0, 'RIFF');
-  view.setUint32(4, bytes.length - 8, Endian.little);
-  writeAscii(8, 'WAVE');
-  writeAscii(12, 'fmt ');
-  view.setUint32(16, 16, Endian.little);
-  view.setUint16(20, 1, Endian.little);
-  view.setUint16(22, 1, Endian.little);
-  view.setUint32(24, sampleRate, Endian.little);
-  view.setUint32(28, sampleRate * 2, Endian.little);
-  view.setUint16(32, 2, Endian.little);
-  view.setUint16(34, 16, Endian.little);
-  writeAscii(36, 'data');
-  view.setUint32(40, sampleCount * 2, Endian.little);
-
-  for (var index = 0; index < sampleCount; index++) {
-    final seconds = index / sampleRate;
-    final fadeIn = math.min(1.0, seconds / 0.025);
-    final fadeOut = math.min(
-      1.0,
-      (durationSec - seconds) / 0.05,
-    );
-    final envelope = math.min(fadeIn, fadeOut);
-    final sample = math.sin(2 * math.pi * frequencyHz * seconds) *
-        amplitude *
-        envelope *
-        32767;
-    view.setInt16(44 + index * 2, sample.round(), Endian.little);
-  }
-  return bytes;
 }
 
 bool _isUsableFrequency(double? frequencyHz) {

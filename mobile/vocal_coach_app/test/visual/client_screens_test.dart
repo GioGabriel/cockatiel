@@ -344,6 +344,22 @@ class _HistoryPreviewApi extends _PreviewApi {
       ];
 }
 
+class _LegacySongHistoryApi extends _PreviewApi {
+  @override
+  Future<List<SessionDetailsResponse>> listSessions(
+          {bool forceRefresh = false}) async =>
+      [
+        SessionDetailsResponse(
+          sessionId: 'legacy-song',
+          userId: 'preview',
+          mode: 'training',
+          exerciseType: 'pop_breath_control_1',
+          status: 'completed',
+          overallScore: 80,
+        ),
+      ];
+}
+
 class _DelayedAnalyticsApi extends _PreviewApi {
   final requests = <String, Completer<AnalyticsTrends>>{};
   bool delay = false;
@@ -375,6 +391,19 @@ AnalyticsTrends _trend(String range, {bool populated = false}) =>
             : []);
 
 void main() {
+  testWidgets('catalog songs saved as training appear in the Karaoke tab',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: PracticeHistoryPage(
+      apiClient: _LegacySongHistoryApi(),
+      appState: _PreviewState(),
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Karaoke').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Open Sky Warmup'), findsOneWidget);
+  });
+
   testWidgets(
       'karaoke plays past drill boundaries and ends at backing completion',
       (tester) async {

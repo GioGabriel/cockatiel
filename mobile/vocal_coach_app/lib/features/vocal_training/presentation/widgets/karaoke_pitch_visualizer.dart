@@ -68,6 +68,7 @@ class KaraokePitchVisualizer extends StatefulWidget {
     this.detectedFrequencyHz,
     this.detectedCents,
     this.guidance,
+    this.allowExpand = true,
   });
 
   final List<TrainingRuntimeStage> stages;
@@ -82,6 +83,7 @@ class KaraokePitchVisualizer extends StatefulWidget {
   final double? detectedFrequencyHz;
   final double? detectedCents;
   final LivePitchGuidance? guidance;
+  final bool allowExpand;
 
   @override
   State<KaraokePitchVisualizer> createState() => _KaraokePitchVisualizerState();
@@ -91,6 +93,7 @@ class _KaraokePitchVisualizerState extends State<KaraokePitchVisualizer>
     with SingleTickerProviderStateMixin {
   late AnimationController _ticker;
   Tween<double>? _markerTween;
+  final _fullscreen = OverlayPortalController();
 
   @override
   void initState() {
@@ -151,9 +154,13 @@ class _KaraokePitchVisualizerState extends State<KaraokePitchVisualizer>
             ? LivePitchCue.noClearNote
             : guidance?.cue;
     final guidanceColor = _guidanceColor(theme, guidanceCue);
-    final guidanceMessage = guidanceCue == LivePitchCue.noClearNote
-        ? 'I can’t hear a clear note yet'
-        : guidance?.message ?? 'Start when you are ready';
+    final guidanceMessage = switch (guidanceCue) {
+      LivePitchCue.noClearNote => 'I can’t hear a clear note yet',
+      null || LivePitchCue.startWhenReady => widget.isRunning
+          ? 'Listening for your voice…'
+          : 'Start when you are ready',
+      _ => guidance!.message,
+    };
     final detectedCents = widget.detectedCents;
     final centsText = hasCurrentMeasurement &&
             detectedCents != null &&
@@ -161,7 +168,7 @@ class _KaraokePitchVisualizerState extends State<KaraokePitchVisualizer>
         ? '${detectedCents >= 0 ? '+' : '−'}${detectedCents.abs().round()} cents'
         : null;
 
-    return Semantics(
+    final guide = Semantics(
       container: true,
       label: 'Pitch tuner. Target ${widget.targetLabel}. '
           '${widget.detectedNoteLabel == null ? 'No measurable note.' : 'Detected ${widget.detectedNoteLabel}.'} '
@@ -193,6 +200,12 @@ class _KaraokePitchVisualizerState extends State<KaraokePitchVisualizer>
                     ),
                   ),
                 ),
+                if (widget.allowExpand)
+                  IconButton(
+                    tooltip: 'Expand pitch guide',
+                    icon: const Icon(Icons.fullscreen_rounded),
+                    onPressed: _fullscreen.show,
+                  ),
                 const SizedBox(width: 12),
                 Container(
                   padding:
@@ -354,6 +367,48 @@ class _KaraokePitchVisualizerState extends State<KaraokePitchVisualizer>
           ),
         ],
       ),
+    );
+    if (!widget.allowExpand) return guide;
+    return OverlayPortal(
+      controller: _fullscreen,
+      overlayChildBuilder: (context) => Positioned.fill(
+        child: Material(
+          color: Theme.of(context).colorScheme.surface,
+          child: SafeArea(
+            child: Column(children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Close full screen pitch guide',
+                  icon: const Icon(Icons.fullscreen_exit_rounded),
+                  onPressed: _fullscreen.hide,
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: KaraokePitchVisualizer(
+                    stages: widget.stages,
+                    currentElapsedSec: widget.currentElapsedSec,
+                    pitchHistory: widget.pitchHistory,
+                    minHz: widget.minHz,
+                    maxHz: widget.maxHz,
+                    getTargetFrequency: widget.getTargetFrequency,
+                    isRunning: widget.isRunning,
+                    targetLabel: widget.targetLabel,
+                    detectedNoteLabel: widget.detectedNoteLabel,
+                    detectedFrequencyHz: widget.detectedFrequencyHz,
+                    detectedCents: widget.detectedCents,
+                    guidance: widget.guidance,
+                    allowExpand: false,
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+      child: guide,
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:just_audio/just_audio.dart';
 import '../../../core/audio/reference_pattern_wav.dart';
 import '../domain/comfortable_start.dart';
+import '../domain/drill_sample.dart';
 import 'package:vocal_coach_app/shared/widgets/studio_scaffold.dart';
 // ignore_for_file: unused_field, unused_element, unused_local_variable
 
@@ -233,13 +234,12 @@ class _ExerciseBriefingPageState extends State<ExerciseBriefingPage> {
     return 'Short · ${labels.join('–')}';
   }
 
-  List<double> get _demoNotes => (_selectedPattern?.stages ?? [])
-      .map((stage) => frequencyHzForPitchLabel(stage.targetLabel,
-          key: _selectedKey, octave: _selectedOctave))
-      .whereType<double>()
-      .where((hz) => hz.isFinite && hz > 0)
-      .take(16)
-      .toList();
+  List<double> get _demoNotes => drillSampleNotes(
+        (_selectedPattern?.stages ?? []).map((stage) => stage.targetLabel),
+        key: _selectedKey,
+        octave: _selectedOctave,
+        short: _selectedPhraseMode == 'short',
+      );
 
   Future<void> _playDemo() async {
     final notes = _demoNotes;

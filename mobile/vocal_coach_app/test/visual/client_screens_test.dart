@@ -1125,6 +1125,19 @@ void main() {
           expect(find.textContaining('This song has no backing track'),
               findsOneWidget);
         }
+        if (width == 320 && textScale == 2) {
+          if (screen.key == 'history-saved') {
+            expect(find.text('Review Take'), findsWidgets);
+          } else if (screen.key == 'review-queue-active') {
+            expect(find.text('Processing'), findsWidgets);
+          } else if (screen.key == 'practice') {
+            expect(
+                tester
+                    .getSize(find.byKey(const Key('pitch-map-surface')))
+                    .height,
+                greaterThan(0));
+          }
+        }
         expect(tester.takeException(), isNull);
         if (width == 1440 &&
             !screen.key.startsWith('onboarding') &&

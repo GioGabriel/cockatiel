@@ -456,9 +456,11 @@ class _SessionLogCardState extends State<_SessionLogCard> {
                         size: 16,
                         color: modeColor),
                     const SizedBox(width: 6),
-                    Text(modeLabel,
-                        style: theme.textTheme.labelMedium
-                            ?.copyWith(color: modeColor)),
+                    Flexible(
+                      child: Text(modeLabel,
+                          style: theme.textTheme.labelMedium
+                              ?.copyWith(color: modeColor)),
+                    ),
                   ]),
                   Text(dateStr,
                       style: theme.textTheme.bodySmall

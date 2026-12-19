@@ -130,13 +130,14 @@ class _QueueJobCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    formatSnakeCaseTitle(job.exerciseType),
-                    style: theme.textTheme.titleMedium,
-                  ),
+                Text(
+                  formatSnakeCaseTitle(job.exerciseType),
+                  style: theme.textTheme.titleMedium,
                 ),
                 Container(
                   padding:

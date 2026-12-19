@@ -526,22 +526,31 @@ void main() {
     });
   }
 
-  testWidgets('main navigation keeps tabs visible and uses a rail on desktop',
-      (tester) async {
-    tester.view.physicalSize = const Size(1440, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await showPage(tester,
-        MainShellPage(appState: _PreviewState(), apiClient: _PreviewApi()));
-    expect(find.byType(NavigationRail), findsOneWidget);
-    await tester.tap(find.descendant(
-        of: find.byType(NavigationRail), matching: find.text('Songs')));
-    await tester.pumpAndSettle();
-    expect(find.byType(KaraokeCatalogPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+  for (final width in [390.0, 1440.0]) {
+    testWidgets('all main destinations navigate and return at width $width',
+        (tester) async {
+      tester.view.physicalSize = Size(width, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await showPage(tester,
+          MainShellPage(appState: _PreviewState(), apiClient: _PreviewApi()));
+      final nav = find.byType(width >= 1440 ? NavigationRail : NavigationBar);
+      expect(nav, findsOneWidget);
+      for (final (label, screen) in [
+        ('Train', VocalTrainingPage),
+        ('Songs', KaraokeCatalogPage),
+        ('Profile', UserProfilePage),
+        ('Home', HomeDashboardPage),
+      ]) {
+        await tester.tap(find.descendant(of: nav, matching: find.text(label)));
+        await tester.pumpAndSettle();
+        expect(find.byType(screen).hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   testWidgets('desktop onboarding keeps the action within a readable column',
       (tester) async {
@@ -1115,6 +1124,19 @@ void main() {
           expect(tester.widget<FilledButton>(start).onPressed, isNull);
           expect(find.textContaining('This song has no backing track'),
               findsOneWidget);
+        }
+        if (width == 320 && textScale == 2) {
+          if (screen.key == 'history-saved') {
+            expect(find.text('Review Take'), findsWidgets);
+          } else if (screen.key == 'review-queue-active') {
+            expect(find.text('Processing'), findsWidgets);
+          } else if (screen.key == 'practice') {
+            expect(
+                tester
+                    .getSize(find.byKey(const Key('pitch-map-surface')))
+                    .height,
+                greaterThan(0));
+          }
         }
         expect(tester.takeException(), isNull);
         if (width == 1440 &&

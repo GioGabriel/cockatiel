@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'studio_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'voice_studio.dart';
@@ -60,7 +62,10 @@ class PracticeFocus extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
                 key: const Key('practice-focus-visual'),
-                height: constraints.maxHeight * .52,
+                height: math.max(
+                  constraints.maxHeight * .52,
+                  MediaQuery.textScalerOf(context).scale(180),
+                ),
                 child: DecoratedBox(
                     decoration: BoxDecoration(
                         color: theme.colorScheme.surface,
